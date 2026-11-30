@@ -28,7 +28,7 @@ def env_or(name: str, default: str = "") -> str:
 
 
 # ─── BUDGET ────────────────────────────────────────────────────────────────────
-# Monthly budget ceiling, in euros. Override on Railway with BUDGET_CEILING.
+# Monthly budget ceiling, in euros. Override with BUDGET_CEILING.
 BUDGET_CEILING = float(env_or("BUDGET_CEILING", "300"))
 
 
@@ -40,7 +40,7 @@ KINDLE_TOKEN = env_or("KINDLE_TOKEN")
 # The Android assistant (bot/assistant.py) shares the server and the port, with
 # its own secret: the Kindle's token cannot drive it. Unset, its routes are off.
 ASSISTANT_TOKEN = env_or("ASSISTANT_TOKEN")
-# Railway routes the service's public domain to $PORT; 8080 is the local default.
+# The public address (a tunnel or a platform's domain) routes to $PORT; default 8080.
 KINDLE_PORT = int(env_or("PORT", "8080"))
 # A highlight plus its metadata is a few KB. Anything far beyond the longest quote
 # one block can hold is refused by aiohttp before it reaches the handler.
@@ -654,7 +654,7 @@ OPTIONAL_ENV = {
     "ASSISTANT_TOKEN":            ("Shared secret the Android assistant (HTTP Shortcuts) sends "
                                    "with each request. Without it the assistant endpoint is off."),
     "PORT":                       ("Port the HTTP endpoint (Kindle quotes, Android assistant) "
-                                   "listens on. Railway sets it; defaults to 8080."),
+                                   "listens on. Defaults to 8080."),
 }
 
 
@@ -695,8 +695,9 @@ def validate() -> None:
         raise SystemExit(
             "David cannot start — the environment is incomplete.\n\n"
             + "\n".join(problems)
-            + "\n\nSet them in the Railway service variables and redeploy — or, on a "
-              "local run, in your .env file, then `dotenv run -- python david.py` again."
+            + "\n\nSet them in the environment file the server starts David with and "
+              "restart it — or, on a local run, in your .env file, then "
+              "`dotenv run -- python david.py` again."
         )
 
     for name, purpose in OPTIONAL_ENV.items():

@@ -214,7 +214,7 @@ def _budget_error() -> str | None:
                  spent, ANTHROPIC_DAILY_BUDGET_USD, calls)
     return (f"Daily Anthropic budget reached — about ${spent:.2f} of "
             f"${ANTHROPIC_DAILY_BUDGET_USD:.2f} spent across {calls} call(s) today. "
-            f"Nothing was sent. Raise ANTHROPIC_DAILY_BUDGET_USD on Railway, or "
+            f"Nothing was sent. Raise ANTHROPIC_DAILY_BUDGET_USD in David's environment, or "
             f"wait until tomorrow.")
 
 
@@ -286,7 +286,7 @@ def complete_json(system: str, user: str, schema: dict,
     # it, because for a while it did neither usefully: it advised raising
     # ANTHROPIC_MAX_TOKENS while services/learn.py passed its own 4096, so the
     # one lever the message named was the one the failing call ignored. It also
-    # read like ANTHROPIC_DAILY_BUDGET_USD's refusal below, which IS a Railway
+    # read like ANTHROPIC_DAILY_BUDGET_USD's refusal below, which IS an environment
     # variable — while this one was a source literal, so acting on the advice
     # meant a code change and a deploy. Both halves are true now; keep them
     # true. If a caller ever passes a cap of its own again, say so here.
@@ -296,7 +296,7 @@ def complete_json(system: str, user: str, schema: dict,
                 f"{ANTHROPIC_MAX_TOKENS})")
         return None, (f"Claude hit the {max_tokens}-token output cap and the answer was cut "
                       f"off mid-object. Nothing was saved{note}. Try a shorter source, or "
-                      f"raise ANTHROPIC_MAX_TOKENS on Railway — it is {ANTHROPIC_MAX_TOKENS} "
+                      f"raise ANTHROPIC_MAX_TOKENS in David's environment — it is {ANTHROPIC_MAX_TOKENS} "
                       f"now.")
 
     # ── Declined ───────────────────────────────────────────────────────────────

@@ -223,7 +223,7 @@ like `Add q` and tells you here:
   written, or one Notion did not confirm saving, is not retried — the Kindle
   shows why.
 
-It needs `KINDLE_TOKEN` set and a public domain on Railway
+It needs `KINDLE_TOKEN` set and a public address for David
 ([setup](setup.md#kindle-quotes-optional)). Without the token, nothing listens.
 
 ### Learn
@@ -318,7 +318,7 @@ deploy   4addf1d4-c147-4cc9-a004-9b62180709f4
 up       2026-08-17 17:07  (3h 12m)
 ```
 
-A merge is not a deploy: when a build fails, Railway keeps the previous version
+A merge is not a deploy: when a build fails, the previous version keeps
 running and says nothing. After you push, send `v` — if the commit is not the one
 you pushed, it did not land. Where a value is not available (a local run, for
 one) the line says `unknown` and names what was missing; it never prints a

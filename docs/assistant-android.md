@@ -30,23 +30,23 @@ type.
 same small Claude call as a typed sentence — about $0.00014 each, counted in
 `ANTHROPIC_DAILY_BUDGET_USD`.
 
-## 1. On Railway
+## 1. On the server
 
 1. The assistant needs David reachable from the internet. If you set up
-   [Kindle quotes](setup.md#kindle-quotes-optional) you already have a domain
-   (`https://….up.railway.app`); otherwise open **Settings → Networking →
-   Generate Domain**.
+   [Kindle quotes](setup.md#kindle-quotes-optional) you already have a public address
+   (with Tailscale Funnel, `https://<machine>.<tailnet>.ts.net:8443`); otherwise
+   set one up as in [Setup § Kindle](setup.md#kindle-quotes-optional), step 3.
 2. Make a long random secret:
    `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
-3. Add it to the service's variables as `ASSISTANT_TOKEN` — a different one from
-   `KINDLE_TOKEN`. Railway redeploys; the log says
+3. Add it to David's environment file as `ASSISTANT_TOKEN` — a different one from
+   `KINDLE_TOKEN` — and restart David; the log says
    `HTTP endpoint listening on port …: … Android assistant`.
 
 ## 2. On the phone
 
 1. Install **HTTP Shortcuts** from the Play Store or F-Droid.
 2. **Variables** (the `{ }` screen) → add two **Static** variables:
-   - `david_url` — your domain, e.g. `https://david-production.up.railway.app`
+   - `david_url` — your address, e.g. `https://nexus.example.ts.net:8443`
      (no slash at the end);
    - `david_token` — the `ASSISTANT_TOKEN`; tick **Treat value as secret**.
 3. Create a new shortcut of the **Scripting Shortcut** type (it runs only the

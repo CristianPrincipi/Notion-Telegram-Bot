@@ -252,7 +252,7 @@ async def run_get(user_text: str, *, notify, notify_md=None) -> None:
         env_key = f"{area.upper().replace(' ', '_')}_ID"
         await notify_md(
             f"❌ Area *{escape_md(area)}* isn't configured.\n"
-            f"Set `{env_key}` on Railway to that area's Notion database ID.",
+            f"Set `{env_key}` in David's environment to that area's Notion database ID.",
         )
         return
 

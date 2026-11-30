@@ -670,7 +670,7 @@ async def run_implement_diet(summary_name: str, *, notify, notify_md=None):
     summary_name = summary_name.strip()
 
     if not DIET_ID:
-        await notify_md("❌ `DIET_ID` is not set in your Railway environment variables.")
+        await notify_md("❌ `DIET_ID` is not set in David's environment variables.")
         return
 
     # ── Step A: find the summary in Learn DB ───────────────────────────────────

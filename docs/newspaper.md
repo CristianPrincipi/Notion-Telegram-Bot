@@ -109,7 +109,7 @@ keywords:
 schedule: "06:30"
 ```
 
-`HH:MM`, Europe/Rome — Railway runs in UTC; the job does not care. If the file
+`HH:MM`, Europe/Rome — the server's own time zone does not matter. If the file
 cannot be read at startup the job still runs, at 06:30, and reports the file.
 
 ### The title

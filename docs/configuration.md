@@ -1,8 +1,9 @@
 # Configuration
 
-David reads everything it needs from environment variables. On Railway they are
-the service's **Variables**; on a local run they live in a `.env` file (start
-from [`.env.example`](../.env.example)).
+David reads everything it needs from environment variables. Deployed, they live
+in the environment file the container starts with (`--env-file`, or `env_file:`
+in Compose); on a local run, in a `.env` file. Both start from
+[`.env.example`](../.env.example).
 
 ## What happens at startup
 
@@ -12,8 +13,8 @@ message, so a misconfigured deploy takes one fix rather than one redeploy per
 variable. A missing **optional** variable only logs a warning: the bot starts and
 loses the feature named below.
 
-A variable that exists but is blank (`BUDGET_CEILING=` in a `.env` file, or a
-Railway variable created without a value) counts as **unset**, exactly as if the
+A variable that exists but is blank (`BUDGET_CEILING=` in an environment file, or a
+platform variable created without a value) counts as **unset**, exactly as if the
 line were not there.
 
 ## Required
@@ -46,12 +47,12 @@ line were not there.
 | `MONTH_ID` | — | **Outage fallback only.** If Notion cannot be reached the first time David looks up this month's page, it uses this page ID rather than nothing. David finds the real page itself; you never need to update this. |
 | `ANTHROPIC_MAX_TOKENS` | `16000` | The longest answer one Claude call may return, counting the thinking Claude does before it answers. Raise it if a long source comes back as a truncated page — that error message names this variable. |
 | `ANTHROPIC_DAILY_BUDGET_USD` | `5` | Estimated Anthropic spend allowed per day. Once reached, `Learn` and `Implement` are refused, and a sentence is no longer read as a command (typed commands still work), until midnight, Europe/Rome. |
-| `ANTHROPIC_SPEND_FILE` | `.anthropic_spend.json` | Where the day's running spend is kept. On Railway the disk is wiped on every deploy, so a redeploy resets the day's count — a bounded over-spend, not a broken bot. |
+| `ANTHROPIC_SPEND_FILE` | `.anthropic_spend.json` | Where the day's running spend is kept. The Docker image sets it to `/data/anthropic_spend.json`: mount a volume on `/data` to keep the count across restarts and deploys. Without one, a redeploy resets the day's count — a bounded over-spend, not a broken bot. |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. An unrecognised value logs a warning and falls back to `INFO`. The HTTP libraries' own request lines stay off even at `DEBUG`: they would print the bot token. |
 | `GROQ_API_KEY` | — | A Groq API key, used to transcribe [voice notes](features.md#voice-notes). The free tier is enough. Unset, a voice note is answered that transcription is not configured, and nothing else changes. See [Setup § Groq](setup.md#voice-notes-groq). |
 | `KINDLE_TOKEN` | — | The secret the Kindle sends with every highlight ([Kindle quotes](features.md#kindle-quotes)). Unset, the endpoint does not start and nothing listens. Any long random string: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
 | `ASSISTANT_TOKEN` | — | The secret the phone sends with every request to the [Android assistant](assistant-android.md). Unset, its routes are off. A long random string, **different from `KINDLE_TOKEN`**: each one opens only its own routes. |
-| `PORT` | `8080` | Port the HTTP endpoint (Kindle quotes, the Android assistant) listens on. Railway sets it for you; set it only for a local run. |
+| `PORT` | `8080` | Port the HTTP endpoint (Kindle quotes, the Android assistant) listens on. Publish it on the host's loopback and point the tunnel at it ([Setup § Kindle](setup.md#kindle-quotes-optional)). Some platforms set it for you. |
 
 ## Where each feature gets its IDs
 
@@ -64,20 +65,20 @@ line were not there.
 | `Remind`, `Agenda`, `Cancel`, briefings | `GOOGLE_CREDENTIALS_JSON`, `GOOGLE_CALENDAR_ID` |
 | Plain sentences | `ANTHROPIC_API_KEY` |
 | Voice notes | `GROQ_API_KEY`, `ANTHROPIC_API_KEY` |
-| Android assistant | `ASSISTANT_TOKEN`, `ANTHROPIC_API_KEY`, a public domain |
+| Android assistant | `ASSISTANT_TOKEN`, `ANTHROPIC_API_KEY`, a public address |
 
 Finding each Notion ID is covered in [Setup § Notion](setup.md#3-notion).
 
-## Set by Railway, not by you
+## Set by the build, not by you
 
-`v` reports which build is running from four variables Railway puts into the
-container it starts:
+`v` reports which build is running from four variables the `Dockerfile` stamps
+into the image, from the `--build-arg`s the deploy passes
+([Setup § 6](setup.md#6-deploy-with-docker)):
 
-`RAILWAY_GIT_COMMIT_SHA`, `RAILWAY_GIT_BRANCH`, `RAILWAY_GIT_COMMIT_MESSAGE`,
-`RAILWAY_DEPLOYMENT_ID`.
+`GIT_COMMIT_SHA`, `GIT_BRANCH`, `GIT_COMMIT_MESSAGE`, `DEPLOY_ID`.
 
-Do not set them yourself, and do not add them to `.env`. They are deliberately
+Do not set them in the environment file, and do not add them to `.env`. They are deliberately
 absent from the tables above, which list what *you* configure: a value you typed
 would make `v` describe a build that is not the one running. Where one is missing
-— a local run, or a platform that names it differently — `v` says `unknown` and
+— a local run, or an image built without the `--build-arg` — `v` says `unknown` and
 names the variable instead of guessing.

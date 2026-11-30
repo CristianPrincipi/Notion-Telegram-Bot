@@ -35,7 +35,7 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 TRANSCRIPTIONS_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 HTTP_TIMEOUT_SECONDS = (10, 50)          # connect, read
 
-NOT_CONFIGURED = ("Voice notes are not set up: GROQ_API_KEY is not set on Railway. "
+NOT_CONFIGURED = ("Voice notes are not set up: GROQ_API_KEY is not set. "
                   "See docs/setup.md.")
 
 
@@ -60,7 +60,7 @@ def transcribe(audio: bytes, filename: str = "voice.ogg"):
         when = f" Try again in {wait} seconds." if wait else " Try again later."
         return None, f"Groq's free-tier limit is reached.{when}"
     if response.status_code == 401:
-        return None, "Groq refused the key (401). Check GROQ_API_KEY on Railway."
+        return None, "Groq refused the key (401). Check GROQ_API_KEY."
     if not response.ok:
         return None, f"Groq {response.status_code}: {response.text[:200]}"
 

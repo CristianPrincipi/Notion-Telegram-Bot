@@ -102,7 +102,7 @@ What each file owns — and, as important, what it must not.
 | `services/newspaper_topnews.py` | "Le 3 notizie del giorno": title normalisation, rapidfuzz clustering, the score and its tie-breaks | Laying them out |
 | `services/newspaper_epub.py` | The EPUB: chapters, TOC, e-ink CSS, Italian dates, and `check_epub`, which re-opens the file | Anything about where the articles came from |
 | `services/notion_ids.py` | `Diag` / `Find` / `DBs` — read-only ID + schema diagnostics | Any write |
-| `services/version.py` | `v` — which build the PROCESS is running: commit, branch, subject, deployment and uptime, read from the variables Railway injects. Plain text only: `run_version` has no `notify_md` to send Markdown down | The repo's idea of the version (no `VERSION` file, no git); the environment contract — the four `RAILWAY_*` names are outside `config` on purpose |
+| `services/version.py` | `v` — which build the PROCESS is running: commit, branch, subject, deployment and uptime, read from the variables the build stamps into the image (`Dockerfile`). Plain text only: `run_version` has no `notify_md` to send Markdown down | The repo's idea of the version (no `VERSION` file, no git); the environment contract — the four build names (`GIT_COMMIT_SHA` …) are outside `config` on purpose |
 | `proactive/` | Scheduled push messages. One builder module per feature; `scheduler.py` does all JobQueue wiring and sending. Never imports `david.py` | Sending from a builder — builders return `(text, error)` |
 | `proactive/heartbeat.py` | `build_heartbeat` — the weekly liveness proof; runs the Calendar/Notion/month probes | Sending (that is `scheduler.py`) |
 | `proactive/learn_nudge.py` | `build_nudge` — the weekly list of Learn pages never merged into a Manual. Owns what "pending" means (one Notion filter) | Sending; un-ticking the checkbox (nothing does); the `Implemented` column's NAME, which both Implement paths write and so lives in `config.py` |
@@ -122,7 +122,7 @@ Each one exists because its absence shipped a bug; the history is in
 [Design notes](design-notes.md#hard-rules).
 
 1. **Notion is the single source of truth.** No local database and no cached
-   copy treated as authoritative — Railway's disk is wiped on every deploy. A
+   copy treated as authoritative — a container's disk is replaced on every deploy. A
    cache is allowed only if deleting it is harmless.
 2. **Never delete before the replacement is committed.** Notion has no
    transactions, so editing a section is: snapshot the lines to replace or
@@ -374,8 +374,11 @@ can tell a database ID from a page ID, or a service from a handler: the layering
 rule, the Notion schema scan, the lock-key scan, the Markdown sender scan, the
 environment-read scan. Each carries a test that it can actually fail.
 
-**Deploys.** Pushing to `main` deploys on Railway, and a failed deploy keeps the
-previous version running silently — so CI on the pull request is the real gate.
+**Deploys.** Pushing to `main` deploys: the owner's server rebuilds the image from
+`main` within five minutes, running ruff and pytest inside the build, and keeps
+the previous version running if the build fails or the new container keeps
+dying. That happens silently in the chat — so CI on the pull request is still the
+real gate.
 Work on a branch, open a PR, merge when CI is green.
 
 On this repository that is enforced: `main` is protected, and a merge needs a pull

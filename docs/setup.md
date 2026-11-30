@@ -2,7 +2,7 @@
 
 From nothing to your own David in about an hour. You will create a Telegram bot,
 copy the Notion template, give David keys to Notion, Anthropic and (optionally)
-Google Calendar, and deploy it on Railway.
+Google Calendar, and deploy it with Docker on a machine that stays on.
 
 David is **single-user and self-hosted**: it runs on your accounts, writes to
 your Notion and answers only you. Nothing is shared with anyone else.
@@ -12,13 +12,13 @@ your Notion and answers only you. Nothing is shared with anyone else.
 3. [Notion](#3-notion)
 4. [Google Calendar](#4-google-calendar) (optional)
 5. [Anthropic and Supadata](#5-anthropic-and-supadata)
-6. [Deploy on Railway](#6-deploy-on-railway)
+6. [Deploy with Docker](#6-deploy-with-docker)
 7. [Run locally](#7-run-locally) (optional)
 8. [First-run checklist](#8-first-run-checklist)
 
 Every variable mentioned here is described in [Configuration](configuration.md).
 Keep a text file open as you go and collect them in `NAME=value` form — that is
-exactly what Railway's raw variable editor and a local `.env` both accept.
+exactly what Docker's `--env-file` and a local `.env` both accept.
 
 ## 1. Prerequisites
 
@@ -27,10 +27,10 @@ exactly what Railway's raw variable editor and a local `.env` both accept.
 | A Telegram account | talking to David | free |
 | A Notion account | where everything is saved | the free plan works |
 | An [Anthropic API](https://console.anthropic.com) account with credit | `Learn` and `Implement` | pay per use — see below |
-| A [Railway](https://railway.com) account | running David around the clock | a paid plan; see their pricing |
+| A machine with [Docker](https://docs.docker.com/engine/install/) that stays on | running David around the clock | a home server or any VPS |
 | A Google account + a Google Cloud project | `Remind`, `Agenda`, `Cancel`, the briefings | free *(optional)* |
 | A [Supadata](https://supadata.ai) key | YouTube transcripts for `Learn video` | see their pricing *(optional)* |
-| A GitHub account | forking the repo so Railway can deploy it | free |
+| A GitHub account | forking the repo, so your server can pull it | free |
 
 Running locally as well needs **Python 3.12** (what CI tests on) and `git`.
 
@@ -129,8 +129,7 @@ needs.
 4. Open it → **Keys → Add key → Create new key → JSON**. A `.json` file
    downloads. Its whole content, braces included, is
    → `GOOGLE_CREDENTIALS_JSON`
-   (In a `.env` file, put it on one line inside single quotes. In Railway, paste
-   it as is.)
+   (In the environment file, put it on one line inside single quotes.)
 5. Note the service account's email — the `client_email` in that file, ending in
    `iam.gserviceaccount.com`.
 6. In [Google Calendar](https://calendar.google.com) → **Settings** → your
@@ -169,27 +168,48 @@ needs no card.
    notes are far inside them; when one is reached, David says so and how long
    to wait.
 
-## 6. Deploy on Railway
+## 6. Deploy with Docker
 
-1. **Fork** this repository on GitHub.
-2. In Railway: **New Project → Deploy from GitHub repo** → pick your fork.
-3. Open the service → **Variables → Raw Editor**, paste every `NAME=value` you
-   collected, and save. Railway redeploys.
-4. Open **Settings → Deploy** and make sure the start command is
-   `python david.py`. (The repo's `Procfile` says so too; setting it explicitly
-   removes any doubt about which file the builder reads.)
-5. David polls Telegram — it needs **no public domain and no port**. Leave
-   networking alone, unless you use [Kindle quotes](#kindle-quotes-optional).
-6. Keep **one replica**. Two copies of the bot polling with the same token make
+David is one process that polls Telegram: no database, no web server unless you
+use the [Kindle](#kindle-quotes-optional) or the
+[assistant](#android-assistant-optional). The repo's `Dockerfile` builds it, and
+**runs ruff and the whole test suite as part of the build** — a red commit
+produces no image, so it can never replace a running one.
+
+1. **Fork** this repository on GitHub and clone your fork on the server.
+2. Put every `NAME=value` you collected in a file outside the repo, readable only
+   by you — say `~/david.env` (`chmod 600 ~/david.env`).
+3. Build and start it:
+
+   ```bash
+   docker build -t david \
+     --build-arg GIT_COMMIT_SHA="$(git rev-parse HEAD)" \
+     --build-arg GIT_BRANCH="$(git rev-parse --abbrev-ref HEAD)" \
+     --build-arg GIT_COMMIT_MESSAGE="$(git log -1 --format=%s)" \
+     --build-arg DEPLOY_ID="$(date +%Y%m%d-%H%M%S)" .
+   docker run -d --name david --restart unless-stopped \
+     --env-file ~/david.env -v ~/david-data:/data david
+   ```
+
+   The `--build-arg`s are what [`v`](#8-first-run-checklist) reports. The volume
+   keeps the day's Anthropic spend across restarts.
+4. Run **one copy**. Two copies of the bot polling with the same token make
    Telegram reject both.
 
-**Reading the logs:** open the latest deployment → **View logs**. A good start
-logs the scheduled jobs being registered and then goes quiet. If a variable is
-missing, the log shows `David cannot start` followed by the complete list.
+**Reading the logs:** `docker logs -f david`. A good start logs the scheduled
+jobs being registered and then goes quiet. If a variable is missing, the log
+shows `David cannot start` followed by the complete list.
 
-**Updates:** every push to your fork's `main` redeploys. If a build fails,
-Railway keeps the previous version running and says nothing in Telegram — after
-you push, send `v`: it answers with the commit that is actually running.
+**Updates:** pull, rebuild, and replace the container. To make every push to
+`main` deploy itself, run that from a timer — a systemd timer every five
+minutes that does `git fetch`, rebuilds when `origin/main` moved, swaps the
+container, and puts the previous image back if the new one keeps dying. Keep
+the previous image tagged for that. A failed build leaves the old container
+running and says nothing in Telegram, so after you push, send `v`: it answers
+with the commit that is actually running.
+
+Any host that builds a `Dockerfile` works the same way, including platforms
+that deploy from GitHub: give them the same variables and keep one replica.
 
 ### Kindle quotes (optional)
 
@@ -197,27 +217,30 @@ Only if you use the KOReader `citazioni` plugin ([Kindle quotes](features.md#kin
 This is the one feature that needs David reachable from the internet:
 
 1. Make a long random secret: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
-2. Add it to the service's variables as `KINDLE_TOKEN`. Railway redeploys; the log
-   says `Kindle quote endpoint listening on port …`.
-3. Open **Settings → Networking → Generate Domain**. Railway gives the service a
-   `https://….up.railway.app` address and routes it to `$PORT`, which it sets
-   itself.
+2. Add it to the environment file as `KINDLE_TOKEN` and restart David; the log
+   says `HTTP endpoint listening on port …`.
+3. Publish the port on the host's loopback only (`-p 127.0.0.1:8080:8080`) and
+   give it a public HTTPS address with a tunnel. With
+   [Tailscale Funnel](https://tailscale.com/kb/1223/funnel):
+   `tailscale funnel --bg --https=8443 http://127.0.0.1:8080` gives
+   `https://<machine>.<tailnet>.ts.net:8443`. Cloudflare Tunnel works too if you
+   own a domain. Never open the port on your router.
 4. In the plugin's settings on the Kindle, enter that address and the same secret,
    then **Test connection**: it calls `/kindle/ping` and should say OK.
 
-Without `KINDLE_TOKEN` the endpoint never starts, so the domain answers nothing.
+Without `KINDLE_TOKEN` the endpoint never starts, so the address answers nothing.
 
 ### Android assistant (optional)
 
-To talk to David from the phone without Telegram: the same public domain as the
-Kindle's (generate one if you have none), a secret of its own in
+To talk to David from the phone without Telegram: the same public address as the
+Kindle's (set one up as in step 3 above if you have none), a secret of its own in
 `ASSISTANT_TOKEN`, and the free HTTP Shortcuts app. Step by step in
 [The Android assistant](assistant-android.md).
 
 ## 7. Run locally
 
 Useful for trying David before deploying, or for working on it. Stop the
-Railway deployment first if one is running with the same bot token — only one
+deployed copy first if one is running with the same bot token — only one
 copy can poll Telegram at a time.
 
 ```bash
@@ -231,7 +254,7 @@ dotenv run -- python david.py
 ```
 
 `.env` is gitignored. `dotenv run` loads it into the environment and starts
-David exactly as Railway would; there is nothing in the code that reads the
+David exactly as the container would; there is nothing in the code that reads the
 file.
 
 ## 8. First-run checklist
@@ -241,7 +264,7 @@ Send these in order. Each one checks a different piece of the setup.
 | Send | Expect | If not |
 | --- | --- | --- |
 | `h` | the command list | no reply at all → `OWNER_ID` is wrong, or the bot is not running |
-| `v` | the commit, branch and deployment that are running, and for how long | on Railway, a line reading `unknown` → [Troubleshooting](troubleshooting.md#v-says-unknown---is-not-set). On a local run all four are `unknown`, as they should be |
+| `v` | the commit, branch and deployment that are running, and for how long | in the container, a line reading `unknown` → [Troubleshooting](troubleshooting.md#v-says-unknown---is-not-set). On a local run all four are `unknown`, as they should be |
 | `Month` | this month's page (e.g. `October 2026`), created in Months, with its ID | Notion access — see [Troubleshooting](troubleshooting.md) |
 | `Diag` | the Expenses database, its columns, and the month page — all found | it names what is missing |
 | `Add e Test 1` | the expense saved, in category Food | a Notion error naming a column → [schema](notion-schema.md) |

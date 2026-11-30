@@ -111,7 +111,7 @@ def test_the_error_says_where_to_set_them_on_either_kind_of_run(env):
     with pytest.raises(SystemExit) as exc:
         config.validate()
 
-    assert "Railway" in str(exc.value)
+    assert "environment file the server starts David with" in str(exc.value)
     assert ".env" in str(exc.value)
 
 

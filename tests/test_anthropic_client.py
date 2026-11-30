@@ -194,7 +194,7 @@ def test_the_truncation_error_says_where_to_raise_the_cap(anthropic_api):
     after a fetch and two minutes of generation, with nothing saved.
 
     It used to advise raising ANTHROPIC_MAX_TOKENS in a sentence shaped exactly
-    like the daily-budget refusal, which names a Railway variable. This one was a
+    like the daily-budget refusal, which names an environment variable. This one was a
     source literal, so following the advice meant a code change and a deploy. Now
     it is a variable, and the message has to keep saying so.
     """
@@ -203,7 +203,7 @@ def test_the_truncation_error_says_where_to_raise_the_cap(anthropic_api):
     _, err = complete_json("system", "user", SCHEMA)
 
     assert "ANTHROPIC_MAX_TOKENS" in err
-    assert "Railway" in err, "names the lever without saying it is one you can pull"
+    assert "David's environment" in err, "names the lever without saying it is one you can pull"
     assert str(anthropic_client.ANTHROPIC_MAX_TOKENS) in err, (
         "does not say what the cap currently is, so you cannot tell what raising it means"
     )
