@@ -129,7 +129,9 @@ needs.
 4. Open it → **Keys → Add key → Create new key → JSON**. A `.json` file
    downloads. Its whole content, braces included, is
    → `GOOGLE_CREDENTIALS_JSON`
-   (In the environment file, put it on one line inside single quotes.)
+   (Put it on one line. In a local `.env`, inside single quotes; in a file for
+   `docker run --env-file`, with no quotes at all — Docker keeps everything after
+   `=` literally, quotes included. Docker Compose's `env_file` accepts either.)
 5. Note the service account's email — the `client_email` in that file, ending in
    `iam.gserviceaccount.com`.
 6. In [Google Calendar](https://calendar.google.com) → **Settings** → your
