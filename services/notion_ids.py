@@ -5,14 +5,14 @@ WHY THIS EXISTS
 ---------------
 When `Add e …` or `B` fail with "Could not connect to Notion", the cause is
 almost always one of:
-  • EXPENSES_ID is wrong / malformed in Railway
+  • EXPENSES_ID is wrong / malformed in David's environment
   • the database isn't shared with your Notion integration
   • a column was renamed (e.g. "Account" → "Conto"), so the API rejects the write
   • the month page can't be resolved (see services/month.py and `Month`)
 
 None of these are visible from the generic error message. This module asks
 Notion directly and reports the real IDs + schema back, so you can copy the
-correct values straight into Railway's environment variables.
+correct values straight into David's environment variables.
 
 COMMANDS (adapters in bot/notion_ids.py, wired in david.py)
 -----------------------------------------------------------
@@ -24,12 +24,12 @@ Everything here is READ-ONLY. Nothing writes to or deletes from Notion.
 
 THE REPORTS GO OUT ON THE MARKDOWN CHANNEL, which is the opposite of `Get` and
 is deliberate: every ID is in a `code span` so it is one tap to copy into
-Railway, and every interpolated value — a database title, a column name, a
+David's environment, and every interpolated value — a database title, a column name, a
 Notion error — is escaped here at the interpolation site. Splitting a long
 report to fit Telegram is the adapter's job; see bot/long_messages.py.
 
 It also runs standalone (prints to logs) if you ever prefer that route:
-  temporarily set the Railway start command to `python -m services.notion_ids`.
+  run `python -m services.notion_ids` with David's environment loaded.
 """
 
 import os
@@ -130,7 +130,7 @@ def build_diagnostic_report() -> list:
     blocks = []
 
     if not NOTION_KEY:
-        return ["❌ NOTION_KEY is not set in Railway. Nothing can work without it."]
+        return ["❌ NOTION_KEY is not set in David's environment. Nothing can work without it."]
 
     # 1) Databases the integration can access ───────────────────────────────────
     dbs, err = search_all(only="database")
@@ -155,7 +155,7 @@ def build_diagnostic_report() -> list:
     # 2) Inspect the configured EXPENSES_ID ─────────────────────────────────────
     if not EXPENSES_ID:
         blocks.append(
-            "❌ *EXPENSES_ID* is not set in Railway.\n"
+            "❌ *EXPENSES_ID* is not set in David's environment.\n"
             "Set it to your Expenses database ID (pick it from the list above)."
         )
         return blocks
@@ -227,7 +227,7 @@ def build_diagnostic_report() -> list:
         return blocks
 
     # The page David is ACTUALLY using, which since the rollover was automated is
-    # no longer necessarily the MONTH_ID sitting in Railway — that is only the
+    # no longer necessarily the MONTH_ID sitting in the environment — that is only the
     # seed value now. Reporting the environment variable here would send you off
     # to "fix" a page ID that nothing reads.
     in_use = current_month_id()
@@ -269,7 +269,7 @@ def build_diagnostic_report() -> list:
 
     blocks.append(
         "✅ *Diagnostic complete.*\n"
-        "Update any wrong variable in Railway, wait for the redeploy to finish, "
+        "Update any wrong variable in David's environment, restart David, "
         "then retry `Add e Test 1` and `B`."
     )
     return blocks
@@ -346,7 +346,7 @@ async def run_dbs(*, notify, notify_md=None) -> None:
     await notify_md("\n".join(lines))
 
 
-# ─── STANDALONE FALLBACK (prints to Railway logs) ─────────────────────────────
+# ─── STANDALONE FALLBACK (prints to the log) ─────────────────────────────
 
 if __name__ == "__main__":
     for _block in build_diagnostic_report():

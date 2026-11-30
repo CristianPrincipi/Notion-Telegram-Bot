@@ -74,7 +74,7 @@ No code at all.
   `ANTHROPIC_ROUTE_EFFORT` (routing) set how much Claude thinks before it
   answers: `low`, `medium`, `high`, `xhigh` or `max`. Thinking is billed as
   output and counts toward `ANTHROPIC_MAX_TOKENS`, so a higher level costs more
-  per command. The Railway log shows `in=… out=… effort=…` for every call.
+  per command. David's log shows `in=… out=… effort=…` for every call.
 - **Prompts:** each feature owns its own.
 
   | Prompt | Where |

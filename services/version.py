@@ -11,14 +11,18 @@ process knew, and thirty GitHub deployment records read through the API. David
 knew the answer the whole time and could not say it.
 
 THE VALUES COME FROM THE ENVIRONMENT, NOT FROM THE REPO, and that is the single
-decision this module is built around. A committed `VERSION` file — or one written
-by a build step — records what the SOURCE says, which was never the thing in
-doubt: the source was verified, green, and correct. What was in doubt is what the
-PROCESS is running, and those two had silently drifted three days apart. Railway
-injects the git variables below into the container it actually started, so
-reading them answers the question that was actually asked. (Two lesser reasons:
-the container has no `.git`, so shelling out to git is not available; and a
-generated file would be one more thing that can go stale without saying so.)
+decision this module is built around. A committed `VERSION` file records what the
+SOURCE says, which was never the thing in doubt: the source was verified, green,
+and correct. What was in doubt is what the PROCESS is running, and those two had
+silently drifted three days apart. The deploy stamps the variables below into the
+image it builds — from the commit it actually checked out, as `--build-arg`s the
+Dockerfile turns into `ENV` — so the container that answers carries the identity
+of the build it came from, and reading them answers the question that was
+actually asked. (Two lesser reasons: the image has no `.git`, so shelling out to
+git is not available; and a file in the tree would be one more thing that can go
+stale without saying so.) Railway used to inject the same four facts under its
+own `RAILWAY_*` names; David left Railway in November 2026, and the names became
+the deploy's own.
 
 MISSING IS NAMED, NEVER GUESSED. Absent a variable, the line says so and names
 it. There is no placeholder that could be mistaken for a real build and no
@@ -37,28 +41,29 @@ from datetime import datetime, timedelta
 
 from clients.calendar_client import now_local
 
-# Injected by Railway into the container it starts, for a service deployed from a
-# GitHub repo. Named as constants because they appear twice each — once to read,
+# Stamped into the image by the build (Dockerfile `ARG` → `ENV`, filled in by the
+# deploy with `--build-arg`). The Dockerfile must name the same four —
+# tests/test_version.py checks it. Named as constants because they appear twice each — once to read,
 # once to name in the "not set" message — and a variable named in a message that
 # does not match the one being read is a lie that reads like a diagnosis.
 #
 # THEY ARE DELIBERATELY NOT IN config.REQUIRED_ENV/OPTIONAL_ENV. That contract is
 # what the OWNER sets, and config.validate() warns about anything in it that is
-# unset — so listing these would print "set RAILWAY_GIT_COMMIT_SHA" on every
-# local run, advice that is wrong about a variable you must not set by hand.
-# docs/configuration.md documents them as platform-provided instead, outside the
+# unset — so listing these would print "set GIT_COMMIT_SHA" on every local run,
+# advice that is wrong about a variable you must not set by hand.
+# docs/configuration.md documents them as set by the build instead, outside the
 # two tables tests/test_docs_sync.py checks against that contract.
-SHA_ENV     = "RAILWAY_GIT_COMMIT_SHA"
-BRANCH_ENV  = "RAILWAY_GIT_BRANCH"
-MESSAGE_ENV = "RAILWAY_GIT_COMMIT_MESSAGE"
-DEPLOY_ENV  = "RAILWAY_DEPLOYMENT_ID"
+SHA_ENV     = "GIT_COMMIT_SHA"
+BRANCH_ENV  = "GIT_BRANCH"
+MESSAGE_ENV = "GIT_COMMIT_MESSAGE"
+DEPLOY_ENV  = "DEPLOY_ID"
 
 # Stamped at import, which is process start: this module is imported from the
 # registry in david.py, so the two happen within milliseconds of each other.
 #
 # now_local(), never datetime.now() — the clock is a project decision and lives
 # in clients/calendar_client.py. It matters here for the same reason it matters
-# to the briefings: Railway runs UTC, and a start time an hour or two off the
+# to the briefings: a server runs UTC, and a start time an hour or two off the
 # time on your phone is worse than none, because you would use it to decide
 # whether a deploy you just triggered is the one running.
 _STARTED_AT = now_local()
@@ -73,8 +78,8 @@ _SHA_CHARS = 7
 def _value(name: str) -> str | None:
     """The variable's value, or None if it is unset OR empty.
 
-    Empty is treated as absent because a platform that injects its variables can
-    inject them blank, and `""` formatted into the report renders as a label with
+    Empty is treated as absent because a build that stamps its variables can
+    stamp them blank (a `--build-arg` left off becomes `ENV NAME=`), and `""` formatted into the report renders as a label with
     nothing after it — which looks like a value David failed to print rather than
     one it never had. config.validate() strips for the same reason.
     """
@@ -145,8 +150,8 @@ def build_version_report(started_at: datetime | None = None) -> str:
     # already bounded by convention.
     lines.append(f"message  {message.splitlines()[0] if message else _unknown(MESSAGE_ENV)}")
 
-    # IN FULL, unlike the SHA. Its only use is being matched against a row in the
-    # Railway dashboard, which is a copy-paste, not a read.
+    # IN FULL, unlike the SHA. Its only use is being matched against the deploy's
+    # own record (the host's deploy log), which is a copy-paste, not a read.
     lines.append(f"deploy   {deploy or _unknown(DEPLOY_ENV)}")
 
     lines.append(f"up       {started.strftime('%Y-%m-%d %H:%M')}  "

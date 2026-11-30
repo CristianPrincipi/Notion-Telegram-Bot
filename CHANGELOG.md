@@ -42,6 +42,16 @@ Notable changes to David. The format follows
   shows in the chat. Free (HTTP Shortcuts); needs `ASSISTANT_TOKEN` and the
   public domain. See [the Android assistant](docs/assistant-android.md).
 
+### Changed
+
+- **David runs from a Docker image, off Railway.** The repo has a `Dockerfile`
+  that runs the tests as part of the build, so a red commit never replaces the
+  running version. `v` now reads `GIT_COMMIT_SHA`, `GIT_BRANCH`,
+  `GIT_COMMIT_MESSAGE` and `DEPLOY_ID`, set by the build, instead of Railway's
+  `RAILWAY_*`; the "deploy" line is the build's own ID. Setup describes a
+  Docker deploy, with a tunnel for the Kindle and the assistant. Messages that
+  said "set X on Railway" now say "in David's environment".
+
 ## [1.2.0] - 2026-11-20
 
 ### Added

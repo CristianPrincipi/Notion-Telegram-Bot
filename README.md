@@ -42,9 +42,9 @@ The full list, with examples: [Features](docs/features.md).
 3. **Keys:** an [Anthropic API](https://console.anthropic.com) key; optionally a
    Google service account for the calendar and a [Supadata](https://supadata.ai)
    key for YouTube.
-4. **Deploy:** fork this repo, create a [Railway](https://railway.com) project
-   from the fork, and paste your variables
-   ([`.env.example`](.env.example) lists them all).
+4. **Deploy:** fork this repo and run it with Docker on a machine that stays on
+   — the build runs the tests, and [setup § 6](docs/setup.md#6-deploy-with-docker)
+   has the commands ([`.env.example`](.env.example) lists every variable).
 5. **Say hello:** send `h` to your bot, then work through the
    [first-run checklist](docs/setup.md#8-first-run-checklist).
 

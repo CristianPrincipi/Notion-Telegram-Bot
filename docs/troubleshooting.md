@@ -1,8 +1,8 @@
 # Troubleshooting
 
 Organised by what you see. Most problems are a variable or a Notion connection;
-`Diag` and `DBs` answer most Notion questions from inside the chat, and the
-Railway deployment log answers the rest.
+`Diag` and `DBs` answer most Notion questions from inside the chat, and David's
+log (`docker logs david`, or your host's log view) answers the rest.
 
 ## The bot does not answer at all
 
@@ -11,10 +11,10 @@ In order of likelihood:
 1. **`OWNER_ID` is not your ID.** David ignores everyone else *silently* — by
    design, so a stranger cannot tell the bot is alive. Check the number with
    [@userinfobot](https://t.me/userinfobot).
-2. **David is not running.** Open the Railway deployment log. If it says
+2. **David is not running.** Open David's log. If it says
    `David cannot start`, see the next section.
-3. **Two copies are running** — a local run and Railway, or two Railway
-   replicas, with the same token. Telegram lets one poll at a time and the log
+3. **Two copies are running** — a local run and the deployed one, or two
+   deployed containers, with the same token. Telegram lets one poll at a time and the log
    shows `Conflict: terminated by other getUpdates request`. Stop one.
 4. **The token is wrong** — the log shows an authorization error at startup.
    Copy it again from @BotFather.
@@ -121,10 +121,11 @@ Check it against **Settings → your calendar → Integrate calendar → Calenda
 ## Kindle quotes are not arriving
 
 - **The Kindle says "Wrong or missing token"** — the secret in the plugin's
-  settings differs from `KINDLE_TOKEN` on Railway. Copy it again; spaces count.
+  settings differs from `KINDLE_TOKEN` in David's environment. Copy it again; spaces count.
 - **The Kindle cannot reach David** — check, in order: `KINDLE_TOKEN` is set (the
   log says `KINDLE_TOKEN is not set — the Kindle quote endpoint is off` when it is
-  not); the service has a domain (**Settings → Networking**); the address in the
+  not); the tunnel is up and points at David's port
+  (`tailscale funnel status`, or your tunnel's own status); the address in the
   plugin starts with `https://`. **Test connection** on the Kindle calls
   `/kindle/ping` and needs nothing from Notion.
 - **"could not search your library … It stays queued on the Kindle"** — Notion
@@ -177,7 +178,7 @@ failed too" and names the budget; typed commands and the menu still work.
 
 ## A voice note gets no proposal
 
-- **"Voice notes are not set up"** — `GROQ_API_KEY` is not set on Railway. See
+- **"Voice notes are not set up"** — `GROQ_API_KEY` is not set in David's environment. See
   [Setup § Groq](setup.md#voice-notes-groq).
 - **"That voice note is N seconds"** — the limit is 30 seconds: one command per
   note.
@@ -195,10 +196,10 @@ failed too" and names the budget; typed commands and the menu still work.
 ## The Android assistant answers "Wrong or missing token", or nothing
 
 - **"David is not reachable"** — the domain in `david_url` is wrong (no slash at
-  the end), or Railway's domain was removed. Open it in a browser:
+  the end), or the tunnel is down. Open it in a browser:
   `…/kindle/ping` answering anything at all means the server is up.
 - **"Wrong or missing token"** — `david_token` on the phone is not
-  `ASSISTANT_TOKEN` on Railway. The Kindle's token does not work here.
+  `ASSISTANT_TOKEN` in David's environment. The Kindle's token does not work here.
 - **"David answered 404"** — `ASSISTANT_TOKEN` is not set, so the assistant's
   routes are off; the deploy log says `ASSISTANT_TOKEN is not set`.
 - **"That proposal has lapsed"** — a Yes after more than 2 minutes, or after a
@@ -228,7 +229,7 @@ should have changed too.
 
 Make that change by hand in Notion. To let `Implement` edit a line in future,
 move the lines nested under it out of it, or turn the block into a plain bullet.
-The Railway log has one line per section naming each ignored edit and why.
+David's log has one line per section naming each ignored edit and why.
 
 ## `Implement`: a section is "Half-written"
 
@@ -300,20 +301,21 @@ using. It also runs by itself every night at 00:05.
 ## I pushed a change and nothing happened
 
 Send `v`. It answers with the commit David is actually running; if that is not
-the commit you pushed, the deploy did not land. Railway keeps the previous
-version running when a build fails — or is never started — and says nothing in
-Telegram. Open the deployment list in Railway and check the latest one.
+the commit you pushed, the deploy did not land. The previous version keeps
+running when a build fails — the tests run inside the build, so a red commit
+fails it — or when no build was started, and David says nothing about it. Check
+the deploy's own log on the server: the build output names the failing test.
 
 If `v` itself gets "I didn't get that", the running version is older than the
 command.
 
 ## `v` says `unknown — … is not set`
 
-David reads the build from variables Railway injects — see
-[Configuration](configuration.md#set-by-railway-not-by-you). On a local run they
-do not exist, and `unknown` is the correct answer there. On Railway, a missing
-one most likely means the service was not deployed from a GitHub repository, or
-that Railway has renamed the variable. Do not set it by hand.
+David reads the build from variables the image is built with — see
+[Configuration](configuration.md#set-by-the-build-not-by-you). On a local run they
+do not exist, and `unknown` is the correct answer there. In a container, a
+missing one means the image was built without that `--build-arg`: rebuild it as
+in [Setup § 6](setup.md#6-deploy-with-docker). Do not set it by hand.
 
 ## The automated PR review fails within seconds
 

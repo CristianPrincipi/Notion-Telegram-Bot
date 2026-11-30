@@ -1,5 +1,5 @@
 """David's one HTTP server: an aiohttp app beside the Telegram poller, in the
-same event loop, on Railway's $PORT.
+same event loop, on $PORT.
 
     /kindle/*      the Kindle quote endpoint (bot/kindle_http.py), when KINDLE_TOKEN is set
     /assistant/*   the Android assistant (bot/assistant.py), when ASSISTANT_TOKEN is set

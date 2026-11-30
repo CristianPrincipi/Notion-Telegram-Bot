@@ -1,0 +1,12 @@
+# Never in the image: secrets, local state, git, caches, local-only notes.
+.env
+.anthropic_spend.json
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.venv
+venv
+PLAN*.md
+ROADMAP.md
+CLAUDE.local.md

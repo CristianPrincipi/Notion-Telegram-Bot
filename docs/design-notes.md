@@ -888,18 +888,34 @@ file, or one written by a build step, records what the SOURCE says, which was
 never in doubt — the two had drifted three days apart. Three decisions follow from
 that, and `services/version.py` argues each at length:
 
-- **A missing value is named, never guessed.** `unknown — RAILWAY_… is not set`,
+- **A missing value is named, never guessed.** `unknown — GIT_COMMIT_SHA is not set`,
   with no placeholder that could pass for a commit. An unknown build that renders
   like a known one is the bug this command exists to end.
-- **The four `RAILWAY_*` names are outside `REQUIRED_ENV` / `OPTIONAL_ENV`.** That
+- **The four build names are outside `REQUIRED_ENV` / `OPTIONAL_ENV`.** That
   contract is what the owner sets, and `config.validate()` warns about what is
-  unset — it would tell every local run to set a variable the platform owns.
+  unset — it would tell every local run to set a variable the build owns.
   `docs/configuration.md` documents them outside the two tested tables.
 - **Uptime is there because a commit alone cannot tell a fresh deploy from a
   restart of the same build,** and it comes from `now_local()`.
 
 The command was written in August 2026, in a pull request that was closed
 unmerged, and ported unchanged in October.
+
+**Off Railway, November 2026.** David moved to a Docker container on the owner's
+home server, and the four names became the build's own: `GIT_COMMIT_SHA`,
+`GIT_BRANCH`, `GIT_COMMIT_MESSAGE`, `DEPLOY_ID`, passed as `--build-arg`s by the
+deploy from the commit it checked out and turned into `ENV` by the `Dockerfile`.
+That is still the process's answer, not the repository's: the values live in the
+image that is running, stamped by the build that made it, and a container from
+an older image reports the older commit. The names now exist in two places, so
+`tests/test_version.py` reads the `Dockerfile` and fails if one of them stops
+being stamped — the drift that would make `v` say `unknown` in production while
+every other test stayed green.
+
+The same move put **the tests inside the build**: the `Dockerfile`'s `test` stage
+runs ruff and pytest, and the final stage copies a marker out of it, so a red
+commit produces no image and cannot replace a running one. CI on the pull request
+remains the gate before the merge; the build is the gate before the deploy.
 
 ## Dates and times
 

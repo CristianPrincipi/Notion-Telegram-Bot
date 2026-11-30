@@ -613,8 +613,8 @@ COMMANDS = [
         help=Help("🩺 *VERSION*", usage=("v", "version"), inline=True,
                   notes=("The commit, branch and deploy David is actually "
                          "running, plus how long it has been up",
-                         "A merge is not a deploy: Railway keeps the previous "
-                         "version running when one fails, so this is how you "
+                         "A merge is not a deploy: the previous version keeps "
+                         "running when a build fails, so this is how you "
                          "check it landed")),
     ),
     Command(

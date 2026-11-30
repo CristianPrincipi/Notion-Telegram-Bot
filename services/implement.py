@@ -845,7 +845,7 @@ async def run_implement(user_text: str, *, notify, notify_md=None):
             "`Implement [Page Name] - [Target Area]`\n\n"
             "Example: `Implement Memory Techniques - Brain`\n\n"
             "The page must exist in your Learn database.\n"
-            "The target area's database ID must be set on Railway as "
+            "The target area's database ID must be set in David's environment as "
             "`[AREA]_ID` — `BRAIN_ID` for Brain.",
         )
         return
@@ -863,7 +863,7 @@ async def run_implement(user_text: str, *, notify, notify_md=None):
     if not area_db_id:
         env_key = f"{area_name.upper().replace(' ', '_')}_ID"
         await notify_md(f"❌ Area *{escape_md(area_name)}* is not configured.\n"
-            f"Add `{env_key}` to your Railway environment variables,\n"
+            f"Add `{env_key}` to David's environment variables,\n"
             f"pointing to the Notion database ID for that area.",
         )
         return

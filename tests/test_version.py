@@ -21,7 +21,7 @@ service therefore has NO `notify_md` parameter, and
 `test_the_service_cannot_send_markdown_at_all` asserts the signature rather than
 the behaviour, because a comment saying "keep this plain" is not a guard.
 
-**3. The clock is the project's.** `now_local()`, never `datetime.now()` — Railway
+**3. The clock is the project's.** `now_local()`, never `datetime.now()` — a server
 runs UTC, and this is a value you read to decide whether the deploy you triggered
 two minutes ago is the one running.
 """
@@ -40,7 +40,7 @@ SUBJECT  = "The calendar could be written to and never read or undone"
 
 @pytest.fixture(autouse=True)
 def clean_build_env(monkeypatch):
-    """No Railway variables unless a test asks for them.
+    """No build variables unless a test asks for them.
 
     AUTOUSE, and it clears rather than sets: these are real variable names, and a
     machine that happens to have one exported — or a future conftest that fakes
@@ -55,7 +55,7 @@ def clean_build_env(monkeypatch):
 
 def deployed(monkeypatch, *, sha=FULL_SHA, branch="main", message=SUBJECT,
              deploy="4addf1d4-c147-4cc9-a004-9b62180709f4"):
-    """The environment Railway injects into a container it deployed from GitHub."""
+    """The environment the build stamps into the image it deployed (see Dockerfile)."""
     for name, value in ((version.SHA_ENV, sha), (version.BRANCH_ENV, branch),
                         (version.MESSAGE_ENV, message), (version.DEPLOY_ENV, deploy)):
         if value is not None:
@@ -96,7 +96,7 @@ def test_a_deployed_build_reports_its_commit_branch_and_deploy(monkeypatch):
 
 
 def test_the_deployment_id_is_reported_in_full(monkeypatch):
-    """Unlike the SHA. Its only use is matching a row in the Railway dashboard,
+    """Unlike the SHA. Its only use is matching the deploy's own record,
     which is a copy-paste — a shortened one would need re-reading from the UI."""
     deployed(monkeypatch, deploy="dep-0123456789abcdef")
     assert "dep-0123456789abcdef" in version.build_version_report(
@@ -241,7 +241,7 @@ def test_uptime_comes_from_now_local_and_not_the_system_clock(monkeypatch):
     """`now_local()`, never `datetime.now()` — the clock is a project decision.
 
     Same test `test_learn_nudge` carries for the same reason. It matters more here
-    than in most places: Railway runs UTC, and a start time an hour off the time
+    than in most places: a server runs UTC, and a start time an hour off the time
     on your phone is worse than none, because you would use it to decide whether
     the deploy you just triggered is the one answering.
     """
@@ -296,3 +296,18 @@ def test_the_service_reports_through_notify_with_no_update_at_all(monkeypatch):
     assert "unknown" not in sent[0], (
         "everything was known — this used to pass through the backwards-clock "
         "branch, because the clock was pinned and the process start was not")
+
+
+# ─── THE BUILD STAMPS WHAT `v` READS ───────────────────────────────────────────
+
+def test_the_dockerfile_stamps_every_variable_v_reads():
+    """The names live twice — read here, stamped by the Dockerfile — and a rename
+    on one side alone makes `v` say `unknown` in production while every other
+    test stays green. Each name must be both an `ARG` and an `ENV` there."""
+    from pathlib import Path
+
+    dockerfile = (Path(__file__).resolve().parent.parent / "Dockerfile").read_text(encoding="utf-8")
+    for name in (version.SHA_ENV, version.BRANCH_ENV,
+                 version.MESSAGE_ENV, version.DEPLOY_ENV):
+        assert f"ARG {name}=" in dockerfile, f"Dockerfile does not accept --build-arg {name}"
+        assert f"{name}=${name}" in dockerfile, f"Dockerfile does not set ENV {name}"

@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 **David** — a single-user Telegram bot that writes to Notion, reads Google Calendar and
-summarises with the Anthropic API; one polling worker on Railway (`Procfile`: `worker: python david.py`).
+summarises with the Anthropic API; one polling worker in a Docker container on the owner's home
+server (`Dockerfile`: tests inside the build, then `python david.py`).
 `OWNER_ID` gates every update through a PTB filter, so an unauthorized update never
 reaches handler code.
 
@@ -32,7 +33,7 @@ before changing what a rule protects. The overview and the full module map are i
 | The clock | `calendar_client.now_local()`. Never a clock read without a timezone (scanned) |
 | Markdown to Telegram | `telegram_text` — `escape_md` at every interpolation site; `reply` / `send` are the only `parse_mode` senders |
 | Notion column names, looked-up page titles | `config.py`'s NOTION SCHEMA, per database even where two agree (scanned) |
-| Environment variables | `config.REQUIRED_ENV` / `OPTIONAL_ENV`; a default only through `config.env_or` (scanned). Railway's own `RAILWAY_*` are read in `services/version.py`, outside that contract on purpose |
+| Environment variables | `config.REQUIRED_ENV` / `OPTIONAL_ENV`; a default only through `config.env_or` (scanned). The build's own `GIT_COMMIT_SHA` / `GIT_BRANCH` / `GIT_COMMIT_MESSAGE` / `DEPLOY_ID` (Dockerfile `ARG`s) are read in `services/version.py`, outside that contract on purpose |
 | Splitting a long reply | `bot/long_messages.py` |
 | The pending prompt (a numbered list, or the menu's open question) and the undo record | `pending_choice.py` — ONE of each across every destructive command and the menu |
 | Turning text into a handler call | `david.dispatch_text`, for every channel; a BUILT command only through `david.run_composed` |
@@ -149,8 +150,8 @@ before changing what a rule protects. The overview and the full module map are i
 
 ## Hard rules
 
-1. **Notion is the single source of truth.** Nothing local is authoritative — Railway's
-   disk dies with the container. A cache must be harmless to delete, preferably in
+1. **Notion is the single source of truth.** Nothing local is authoritative — the
+   container's disk dies with every deploy. A cache must be harmless to delete, preferably in
    memory; get the no-cache path right first.
 2. **Never delete before the replacement is committed:** snapshot the block IDs → append
    → on error return → delete from the SNAPSHOT, never from a re-read
@@ -201,8 +202,10 @@ pip install -r requirements-dev.txt && ruff check . && pytest
 
 ## Deployment
 
-A push to `main` deploys on Railway, and a failed deploy is silent — the previous
-version keeps running (`v` says which). Branch → `/ship-feature` (contract, CHANGELOG, tests,
+A push to `main` deploys: within five minutes the server rebuilds from `main` (ruff and
+pytest run inside the `Dockerfile` build), and a failed build or a container that keeps
+dying is silent here — the previous version keeps running (`v` says which). The
+`Dockerfile` must keep stamping every name `services/version.py` reads (tested). Branch → `/ship-feature` (contract, CHANGELOG, tests,
 PR) → `test` green → merge; never commit to `main` — it is protected, owner included; never loosen that.
 The review action is pinned by SHA with a model and answers with a COMMENT — green with
 none reported nothing; if it fails in seconds with no tokens spent, replace `CLAUDE_CODE_OAUTH_TOKEN`.
