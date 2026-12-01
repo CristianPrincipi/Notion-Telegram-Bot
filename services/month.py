@@ -17,14 +17,18 @@ environment variable.
 
 THE RESOLUTION RULE
 -------------------
-A month page is identified by its TITLE, in one canonical format: "August 2026".
-On every run, against the database the month pages live in:
+A month page is identified by its TITLE, in one canonical format: "August 26" —
+the month in English and the last two digits of the year, which is how the
+owner names them by hand. On every run, against the database the month pages
+live in:
 
-  1. a page whose title matches "August 2026" (ignoring case and extra spaces)
-     is THE page. If its raw title differs from the canonical form ("august
-     2026", "August 2026 "), it is renamed to it.
+  1. a page whose title matches "August 26" OR "August 2026" (ignoring case and
+     extra spaces) is THE page. If its raw title differs from the canonical form
+     ("august 26", "August 2026"), it is renamed to it. The four-digit year was
+     the canonical form until December 2026, and still matching it is what keeps
+     a page David created under the old name from being duplicated.
   2. otherwise a single page titled bare "August" is treated as the same month
-     written the old way, and renamed to "August 2026".
+     written the oldest way, and renamed to "August 26".
   3. otherwise the page does not exist and is created.
 
 That makes the whole operation idempotent: the second run finds the page the
@@ -180,8 +184,13 @@ class Rollover(NamedTuple):
 # ─── NAMING ────────────────────────────────────────────────────────────────────
 
 def canonical_title(when=None) -> str:
-    """The one title format month pages use: 'August 2026'."""
+    """The one title format month pages use: 'August 26'."""
     when = when or now_local()
+    return f"{MONTH_NAMES[when.month - 1]} {when.year % 100:02d}"
+
+
+def _long_title(when) -> str:
+    """The former canonical format, 'August 2026': still recognised, then renamed."""
     return f"{MONTH_NAMES[when.month - 1]} {when.year}"
 
 
@@ -318,10 +327,12 @@ def _pick_month_page(pages: list, when):
 
     (None, None) means "no page for this month" — the caller creates it.
     """
-    canonical = _normalise(canonical_title(when))
-    bare      = _normalise(MONTH_NAMES[when.month - 1])
+    names = {_normalise(canonical_title(when)), _normalise(_long_title(when))}
+    bare  = _normalise(MONTH_NAMES[when.month - 1])
 
-    matches = [p for p in pages if _normalise(get_page_title(p)) == canonical]
+    # Both year formats name the same month. With one of each, the oldest is the
+    # page expenses already relate to — same rule as two identical titles.
+    matches = [p for p in pages if _normalise(get_page_title(p)) in names]
     if matches:
         if len(matches) > 1:
             # Not fatal: they are already correctly titled, so expenses can only

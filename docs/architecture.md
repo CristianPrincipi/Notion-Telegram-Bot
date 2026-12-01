@@ -222,12 +222,13 @@ month's page and `B` kept answering with last month's total.
 
 `services/month.py` now answers "which page do this month's expenses belong to?"
 from Notion instead. A month page is identified by its title, in one format —
-`August 2026` — and each run:
+`August 26`, the month in English and the year's last two digits — and each run:
 
-1. uses the page titled `August 2026` (ignoring case and extra spaces), renaming
-   it if the spelling differs;
-2. or renames a single page titled bare `August` to `August 2026`;
-3. or creates `August 2026` if neither exists.
+1. uses the page titled `August 26` or `August 2026` (ignoring case and extra
+   spaces), renaming it to `August 26` if the spelling differs — `August 2026`
+   was the format until December 2026;
+2. or renames a single page titled bare `August` to `August 26`;
+3. or creates `August 26` if none exists.
 
 so **running it twice cannot produce two pages for one month**. Ambiguity is
 never guessed at: two pages titled `August` with no year is reported as an error

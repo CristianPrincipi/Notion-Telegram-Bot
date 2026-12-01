@@ -44,6 +44,10 @@ Notable changes to David. The format follows
 
 ### Changed
 
+- **Month pages are titled `December 26`**, the month and the last two digits
+  of the year, instead of `December 2026`. David still recognises a page titled
+  `December 2026` (or bare `December`) and renames it, so no month gets a
+  second page.
 - **David runs from a Docker image, off Railway.** The repo has a `Dockerfile`
   that runs the tests as part of the build, so a red commit never replaces the
   running version. `v` now reads `GIT_COMMIT_SHA`, `GIT_BRANCH`,

@@ -267,7 +267,7 @@ Send these in order. Each one checks a different piece of the setup.
 | --- | --- | --- |
 | `h` | the command list | no reply at all → `OWNER_ID` is wrong, or the bot is not running |
 | `v` | the commit, branch and deployment that are running, and for how long | in the container, a line reading `unknown` → [Troubleshooting](troubleshooting.md#v-says-unknown---is-not-set). On a local run all four are `unknown`, as they should be |
-| `Month` | this month's page (e.g. `October 2026`), created in Months, with its ID | Notion access — see [Troubleshooting](troubleshooting.md) |
+| `Month` | this month's page (e.g. `October 26`), created in Months, with its ID | Notion access — see [Troubleshooting](troubleshooting.md) |
 | `Diag` | the Expenses database, its columns, and the month page — all found | it names what is missing |
 | `Add e Test 1` | the expense saved, in category Food | a Notion error naming a column → [schema](notion-schema.md) |
 | `B` | this month's recap, with the 1.00 you just added in its total | — |
