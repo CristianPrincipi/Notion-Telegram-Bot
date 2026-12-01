@@ -44,7 +44,7 @@ needs no variable of its own.
 
 | Column | Type | Needed | Used by |
 | --- | --- | --- | --- |
-| *(title, any name)* | Title | Yes | one page per month, titled like `October 2026` |
+| *(title, any name)* | Title | Yes | one page per month, titled like `October 26` (`October 2026` is recognised and renamed) |
 
 David creates the month's page on the 1st (or the first time an expense needs
 it), and renames a page titled just `October` rather than making a second one.

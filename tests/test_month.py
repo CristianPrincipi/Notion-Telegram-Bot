@@ -62,7 +62,7 @@ def fresh_month(monkeypatch):
     monkeypatch.setattr(month_module, "MONTHS_DB_ID", None)
     monkeypatch.setattr(month_module, "_schema", {})
     monkeypatch.setattr(month_module, "_state",
-                        {"period": "2026-07", "page_id": JULY_PAGE, "title": "July 2026"})
+                        {"period": "2026-07", "page_id": JULY_PAGE, "title": "July 26"})
     monkeypatch.setattr(month_module, "now_local", lambda: AUGUST)
 
 
@@ -102,10 +102,12 @@ def written_title(body):
 
 # ─── NAMING ────────────────────────────────────────────────────────────────────
 
-def test_the_title_format_is_month_then_year():
-    assert canonical_title(datetime(2026, 8, 1)) == "August 2026"
-    assert canonical_title(datetime(2026, 9, 30)) == "September 2026"
-    assert canonical_title(datetime(2027, 1, 1)) == "January 2027"
+def test_the_title_format_is_month_then_two_digit_year():
+    assert canonical_title(datetime(2026, 8, 1)) == "August 26"
+    assert canonical_title(datetime(2026, 9, 30)) == "September 26"
+    assert canonical_title(datetime(2027, 1, 1)) == "January 27"
+    assert canonical_title(datetime(2030, 3, 1)) == "March 30"
+    assert canonical_title(datetime(2105, 3, 1)) == "March 05", "the year keeps two digits"
 
 
 def test_month_names_do_not_come_from_the_host_locale():
@@ -135,16 +137,16 @@ def test_periods_compare_as_plain_strings():
 
 @responses.activate
 def test_a_missing_month_page_is_created():
-    notion_month_database([month_page("July 2026", page_id=JULY_PAGE)])
+    notion_month_database([month_page("July 26", page_id=JULY_PAGE)])
     responses.add(responses.POST, PAGES_URL, status=200, json={"id": AUGUST_PAGE})
 
     result = ensure_current_month_page()
 
     assert result.action == CREATED
     assert result.page_id == AUGUST_PAGE
-    assert result.title == "August 2026"
+    assert result.title == "August 26"
     assert result.error is None
-    assert written_title(sent_bodies("POST", PAGES_URL)[0]) == "August 2026"
+    assert written_title(sent_bodies("POST", PAGES_URL)[0]) == "August 26"
 
 
 @responses.activate
@@ -183,7 +185,7 @@ def test_a_second_run_finds_the_page_and_writes_nothing():
     first = ensure_current_month_page()
 
     responses.reset()
-    notion_month_database([month_page("August 2026")])
+    notion_month_database([month_page("August 26")])
     second = ensure_current_month_page()
 
     assert first.action == CREATED
@@ -194,8 +196,8 @@ def test_a_second_run_finds_the_page_and_writes_nothing():
 
 @responses.activate
 def test_an_already_current_page_reports_no_change():
-    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 2026")
-    notion_month_database([month_page("August 2026")])
+    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 26")
+    notion_month_database([month_page("August 26")])
 
     result = ensure_current_month_page()
 
@@ -207,7 +209,7 @@ def test_an_already_current_page_reports_no_change():
 def test_an_existing_correct_page_is_adopted_when_david_was_pointing_elsewhere():
     """The page was made in Notion by hand before the job ran — the common case
     on the very first rollover after this feature ships."""
-    notion_month_database([month_page("August 2026")])
+    notion_month_database([month_page("August 26")])
 
     result = ensure_current_month_page()
 
@@ -221,7 +223,7 @@ def test_an_existing_correct_page_is_adopted_when_david_was_pointing_elsewhere()
 
 @responses.activate
 def test_a_page_titled_with_the_bare_month_is_renamed_not_duplicated():
-    """The old naming. Creating "August 2026" alongside an existing "August"
+    """The old naming. Creating "August 26" alongside an existing "August"
     would leave the month's expenses on the page David stopped pointing at."""
     notion_month_database([month_page("August", page_id="page-legacy")])
     responses.add(responses.PATCH, f"{PAGES_URL}/page-legacy", status=200, json={})
@@ -230,11 +232,11 @@ def test_a_page_titled_with_the_bare_month_is_renamed_not_duplicated():
 
     assert result.action == RENAMED
     assert result.page_id == "page-legacy"
-    assert written_title(sent_bodies("PATCH", PAGES_URL)[0]) == "August 2026"
+    assert written_title(sent_bodies("PATCH", PAGES_URL)[0]) == "August 26"
     assert sent_bodies("POST", PAGES_URL) == []
 
 
-@pytest.mark.parametrize("title", ["august 2026", "AUGUST 2026", "August  2026", " August 2026 "])
+@pytest.mark.parametrize("title", ["august 26", "AUGUST 26", "August  26", " August 26 "])
 @responses.activate
 def test_a_page_that_only_differs_in_case_or_spacing_is_retitled(title):
     """Matched loosely so it is never duplicated, then rewritten strictly so the
@@ -246,14 +248,47 @@ def test_a_page_that_only_differs_in_case_or_spacing_is_retitled(title):
 
     assert result.action == RENAMED
     assert result.page_id == AUGUST_PAGE
-    assert written_title(sent_bodies("PATCH", PAGES_URL)[0]) == "August 2026"
+    assert written_title(sent_bodies("PATCH", PAGES_URL)[0]) == "August 26"
+
+
+@pytest.mark.parametrize("title", ["August 2026", "august 2026", " August  2026 "])
+@responses.activate
+def test_a_page_with_the_four_digit_year_is_renamed_not_duplicated(title):
+    """"August 2026" was the canonical form until December 2026, and David
+    created pages with it. Not matching it would create "August 26" beside the
+    page this month's expenses already relate to."""
+    notion_month_database([month_page(title, page_id="page-long")])
+    responses.add(responses.PATCH, f"{PAGES_URL}/page-long", status=200, json={})
+
+    result = ensure_current_month_page()
+
+    assert result.action == RENAMED
+    assert result.page_id == "page-long"
+    assert written_title(sent_bodies("PATCH", PAGES_URL)[0]) == "August 26"
+    assert sent_bodies("POST", PAGES_URL) == []
+
+
+@responses.activate
+def test_both_year_formats_for_one_month_use_the_oldest_page():
+    """One of each is the same month twice. The oldest is the page existing
+    expenses point at, as with two identical titles; nothing is created."""
+    notion_month_database([
+        month_page("August 26", page_id="page-new", created="2026-08-09T00:00:00Z"),
+        month_page("August 2026", page_id="page-old", created="2026-08-01T00:00:00Z"),
+    ])
+    responses.add(responses.PATCH, f"{PAGES_URL}/page-old", status=200, json={})
+
+    result = ensure_current_month_page()
+
+    assert result.page_id == "page-old"
+    assert sent_bodies("POST", PAGES_URL) == []
 
 
 @responses.activate
 def test_last_months_page_is_left_alone():
     """A rollover renames the page for THIS month. Retitling July's page would
     move a month of history onto the wrong name."""
-    notion_month_database([month_page("July 2026", page_id=JULY_PAGE)])
+    notion_month_database([month_page("July 26", page_id=JULY_PAGE)])
     responses.add(responses.POST, PAGES_URL, status=200, json={"id": AUGUST_PAGE})
 
     ensure_current_month_page()
@@ -286,8 +321,8 @@ def test_duplicate_correctly_titled_pages_resolve_to_the_oldest():
     exist are on one of them — the older one. Reported in the log, not by
     refusing to work."""
     notion_month_database([
-        month_page("August 2026", page_id="page-new", created="2026-08-09T00:00:00Z"),
-        month_page("August 2026", page_id="page-old", created="2026-08-01T00:00:00Z"),
+        month_page("August 26", page_id="page-new", created="2026-08-09T00:00:00Z"),
+        month_page("August 26", page_id="page-old", created="2026-08-01T00:00:00Z"),
     ])
 
     result = ensure_current_month_page()
@@ -366,7 +401,7 @@ def test_months_db_id_overrides_the_relation_lookup(monkeypatch):
     responses.add(responses.GET, MONTHS_SCHEMA_URL, status=200,
                   json={"properties": {TITLE_PROP: {"type": "title"}}})
     responses.add(responses.POST, MONTHS_QUERY_URL, status=200,
-                  json={"results": [month_page("August 2026")], "has_more": False})
+                  json={"results": [month_page("August 26")], "has_more": False})
 
     result = ensure_current_month_page()
 
@@ -382,7 +417,7 @@ def test_the_month_id_is_a_memory_read_while_it_is_current():
     trip there would put a network call on the hot path for a value that only
     changes twelve times a year — and `responses` is not even active here, so a
     request would raise rather than pass quietly."""
-    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 2026")
+    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 26")
 
     assert current_month_id() == AUGUST_PAGE
 
@@ -392,7 +427,7 @@ def test_a_stale_month_id_is_resolved_on_first_use():
     """The safety net for a missed rollover: David was redeployed over the 1st,
     so the nightly job never fired and the pointer still says July. Without this,
     every expense until the next midnight lands in the wrong month."""
-    notion_month_database([month_page("August 2026")])
+    notion_month_database([month_page("August 26")])
 
     assert month_module._state["period"] == "2026-07"
     assert current_month_id() == AUGUST_PAGE
@@ -403,7 +438,7 @@ def test_a_clock_that_appears_to_go_backwards_resolves_nothing(monkeypatch):
     """Months only ever roll forward. A cached period NEWER than the clock is a
     clock problem, and re-resolving on it would cache the wrong month — so the
     check is one-directional, not a plain inequality."""
-    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 2026")
+    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 26")
     monkeypatch.setattr(month_module, "now_local", lambda: datetime(2025, 6, 10))
 
     assert current_month_id() == AUGUST_PAGE
@@ -439,7 +474,7 @@ def test_a_stale_month_id_is_never_trusted_without_asking_notion(monkeypatch):
     """
     monkeypatch.setattr(month_module, "BOOTSTRAP_MONTH_ID", JULY_PAGE)
     monkeypatch.setattr(month_module, "_state", month_module._initial_state())
-    notion_month_database([month_page("August 2026")])
+    notion_month_database([month_page("August 26")])
 
     assert current_month_id() == AUGUST_PAGE, (
         "current_month_id() handed back the stale seed instead of resolving")
@@ -483,7 +518,7 @@ def test_the_resolved_page_is_reused_for_the_rest_of_the_process(monkeypatch):
     expense. Losing it across a restart costs two API calls, which is why it does
     not need to survive one."""
     monkeypatch.setattr(month_module, "_state", month_module._initial_state())
-    notion_month_database([month_page("August 2026")])
+    notion_month_database([month_page("August 26")])
 
     assert current_month_id() == AUGUST_PAGE
     calls_after_first = len(responses.calls)
@@ -497,8 +532,8 @@ def test_the_resolved_page_is_reused_for_the_rest_of_the_process(monkeypatch):
 def test_repairing_a_past_month_does_not_repoint_this_month():
     """`when` exists so a month missed while David was off can be fixed by hand.
     Doing that must not send today's expenses to a page from last year."""
-    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 2026")
-    notion_month_database([month_page("June 2026", page_id="page-june")])
+    month_module._state.update(period="2026-08", page_id=AUGUST_PAGE, title="August 26")
+    notion_month_database([month_page("June 26", page_id="page-june")])
     responses.add(responses.PATCH, f"{PAGES_URL}/page-june", status=200, json={})
 
     result = ensure_current_month_page(when=datetime(2026, 6, 15))
@@ -556,15 +591,15 @@ def test_the_lock_is_a_threading_lock_not_an_asyncio_one():
 def test_the_message_carries_the_month_and_the_page_id(action):
     """The page ID is in the message so it can be pasted into Railway — the seed
     variable is not required to stay current, but keeping it right costs one tap."""
-    text = format_rollover(month_module.Rollover(AUGUST_PAGE, "August 2026", action))
+    text = format_rollover(month_module.Rollover(AUGUST_PAGE, "August 26", action))
 
-    assert "August 2026" in text
+    assert "August 26" in text
     assert AUGUST_PAGE in text
     assert text.startswith("✅ Monthly expenses page updated")
 
 
 def test_an_unchanged_run_does_not_claim_to_have_updated_anything():
-    text = format_rollover(month_module.Rollover(AUGUST_PAGE, "August 2026", UNCHANGED))
+    text = format_rollover(month_module.Rollover(AUGUST_PAGE, "August 26", UNCHANGED))
 
     assert "updated" not in text
     assert AUGUST_PAGE in text
@@ -572,7 +607,7 @@ def test_an_unchanged_run_does_not_claim_to_have_updated_anything():
 
 def test_a_failure_message_says_what_went_wrong():
     text = format_rollover(
-        month_module.Rollover(JULY_PAGE, "July 2026", UNCHANGED, "Notion 404: not found"))
+        month_module.Rollover(JULY_PAGE, "July 26", UNCHANGED, "Notion 404: not found"))
 
     assert "⚠️" in text
     assert "Notion 404" in text
@@ -594,8 +629,8 @@ def test_a_restart_mid_month_does_not_ping(monkeypatch):
     """
     monkeypatch.setattr(month_module, "_state",
                         {"period": "2026-08", "page_id": "stale-seed-from-railway",
-                         "title": "August 2026"})
-    notion_month_database([month_page("August 2026")])
+                         "title": "August 26"})
+    notion_month_database([month_page("August 26")])
 
     # The builder, not a hand-built Rollover: this is the path the job takes, and
     # it must be the FIRST resolve — a second one would find the state already
@@ -610,8 +645,8 @@ def test_that_restart_is_still_a_write_worth_logging(monkeypatch):
     `Month` command still report it."""
     monkeypatch.setattr(month_module, "_state",
                         {"period": "2026-08", "page_id": "stale-seed-from-railway",
-                         "title": "August 2026"})
-    notion_month_database([month_page("August 2026")])
+                         "title": "August 26"})
+    notion_month_database([month_page("August 26")])
 
     result = ensure_current_month_page()
 
@@ -625,14 +660,14 @@ def test_the_first_run_of_a_new_month_does_ping(monkeypatch):
     """The counterpart, on the night it matters: July in the cache, August on the
     clock. Anything that silences the restart case must leave this one speaking."""
     monkeypatch.setattr(month_module, "_state",
-                        {"period": "2026-07", "page_id": JULY_PAGE, "title": "July 2026"})
-    notion_month_database([month_page("August 2026")])
+                        {"period": "2026-07", "page_id": JULY_PAGE, "title": "July 26"})
+    notion_month_database([month_page("August 26")])
 
     text, err = build_rollover_message()
 
     assert err is None
     assert text is not None, "the 1st went unannounced"
-    assert "August 2026" in text
+    assert "August 26" in text
     assert AUGUST_PAGE in text
 
 
@@ -641,7 +676,7 @@ def test_the_first_run_of_a_new_month_does_ping(monkeypatch):
 def rollover(action, error=None, period="2026-08", from_period="2026-08"):
     """A Rollover as the job sees one. Defaults to "the month did not move"."""
     page = AUGUST_PAGE if period == "2026-08" else JULY_PAGE
-    title = "August 2026" if period == "2026-08" else "July 2026"
+    title = "August 26" if period == "2026-08" else "July 26"
     return month_module.Rollover(page, title, action, error, period, from_period)
 
 
@@ -694,7 +729,7 @@ def test_a_missed_rollover_is_announced_on_the_day_it_catches_up(monkeypatch):
 
     text, err = build_rollover_message()
 
-    assert "August 2026" in text
+    assert "August 26" in text
     assert err is None
 
 
@@ -730,7 +765,7 @@ def test_the_job_always_reports_a_failure(monkeypatch):
     """A silent failure here is the original bug in a new costume: expenses keep
     going to last month's page and nothing says so."""
     monkeypatch.setattr("proactive.month_rollover.ensure_current_month_page",
-                        lambda: month_module.Rollover(JULY_PAGE, "July 2026", UNCHANGED,
+                        lambda: month_module.Rollover(JULY_PAGE, "July 26", UNCHANGED,
                                                       "Notion 401: unauthorized"))
 
     text, err = build_rollover_message()
@@ -748,7 +783,7 @@ def test_a_failure_on_the_1st_is_not_also_read_as_a_rollover(monkeypatch):
     look like a repeat rather than the recovery.
     """
     monkeypatch.setattr("proactive.month_rollover.ensure_current_month_page",
-                        lambda: month_module.Rollover(JULY_PAGE, "July 2026", UNCHANGED,
+                        lambda: month_module.Rollover(JULY_PAGE, "July 26", UNCHANGED,
                                                       "Notion 502: bad gateway",
                                                       "2026-07", "2026-07"))
 
@@ -762,24 +797,24 @@ def test_a_failure_on_the_1st_is_not_also_read_as_a_rollover(monkeypatch):
 
 @responses.activate
 def test_the_month_command_reports_the_page_it_resolved():
-    notion_month_database([month_page("August 2026")])
+    notion_month_database([month_page("August 26")])
     update = FakeUpdate(text="Month")
 
     run(month_module.run_month(**with_update(update)))
 
     assert update.message.replied_with(AUGUST_PAGE)
-    assert update.message.replied_with("August 2026")
+    assert update.message.replied_with("August 26")
 
 
 def test_the_month_command_answers_even_when_nothing_changed(monkeypatch):
     """Unlike the job. A manual command that replies with silence looks broken."""
     monkeypatch.setattr(month_module, "ensure_current_month_page",
-                        lambda: month_module.Rollover(AUGUST_PAGE, "August 2026", UNCHANGED))
+                        lambda: month_module.Rollover(AUGUST_PAGE, "August 26", UNCHANGED))
     update = FakeUpdate(text="Month")
 
     run(month_module.run_month(**with_update(update)))
 
-    assert update.message.replied_with("August 2026")
+    assert update.message.replied_with("August 26")
 
 
 def test_the_month_command_runs_with_no_update_at_all(monkeypatch):
@@ -792,7 +827,7 @@ def test_the_month_command_runs_with_no_update_at_all(monkeypatch):
     whole interface now.
     """
     monkeypatch.setattr(month_module, "ensure_current_month_page",
-                        lambda: month_module.Rollover(AUGUST_PAGE, "August 2026", CREATED))
+                        lambda: month_module.Rollover(AUGUST_PAGE, "August 26", CREATED))
     said = []
 
     async def notify(text):
@@ -800,6 +835,6 @@ def test_the_month_command_runs_with_no_update_at_all(monkeypatch):
 
     run(month_module.run_month(notify=notify))
 
-    assert any("August 2026" in message for message in said)
+    assert any("August 26" in message for message in said)
     assert any(AUGUST_PAGE in message for message in said), (
         "the page ID is the whole reason you send Month by hand")
