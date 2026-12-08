@@ -8,6 +8,9 @@ Notable changes to David. The format follows
 
 ### Added
 
+- **Three new expense categories:** `h` Health, `t` Travel and `a` Activity
+  (`Add e Farmacia 15 h`). The menu offers them as buttons too. Add the three
+  options to your Notion `Category` column; the template already has them.
 - **A daily newspaper.** Every morning at 06:30 David sends
   `Giornale_AAAA-MM-GG.epub`, to read on an e-reader: a text cover, "Le 3 notizie
   del giorno" (the stories the most sources ran), then Finanza, Politica

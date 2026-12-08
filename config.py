@@ -125,6 +125,9 @@ CATEGORY_MAP = {
     "s": "Shopping",
     "f": "Food",
     "g": "Gift",
+    "h": "Health",
+    "t": "Travel",
+    "a": "Activity",
     "o": "Other",
 }
 
