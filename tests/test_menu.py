@@ -56,6 +56,8 @@ def replies(updates):
 WALKTHROUGHS = [
     ("💵 Expense", ["Carrefour", "2.20", "Food"], "add_Expenses",
      {"name": "Carrefour", "amount": 2.20, "category": "Food"}, "Add e Carrefour 2.20 f"),
+    ("💵 Expense", ["Treno", "30", "Travel"], "add_Expenses",
+     {"name": "Treno", "amount": 30.0, "category": "Travel"}, "Add e Treno 30 t"),
     ("💰 Budget", [], "budget", {}, "B"),
     ("✏️ Change expense", ["Carrefour", "12,50", "Gift"],
      "find_expense_matches → update_Expense",

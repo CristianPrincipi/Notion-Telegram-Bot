@@ -33,8 +33,8 @@ nothing is saved. That is the most common setup error; see
 | `Category` | Multi-select | Yes | `Add e` and `U e`; `B` breaks the month down by it |
 | `Account` | Relation → Months | Yes | every expense is related to this month's page; `B` sums the expenses related to it |
 
-`Category` options: `Shopping`, `Food`, `Gift`, `Other` — typed as `s`, `f`, `g`,
-`o`, with `Food` as the default. Changing them:
+`Category` options: `Shopping`, `Food`, `Gift`, `Health`, `Travel`, `Activity`,
+`Other` — typed as `s`, `f`, `g`, `h`, `t`, `a`, `o`, with `Food` as the default. Changing them:
 [Customization](customization.md#expense-categories-and-book-genres).
 
 ## Months — discovered, or `MONTHS_DB_ID`

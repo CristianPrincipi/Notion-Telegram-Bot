@@ -128,7 +128,7 @@ line by line, with the same reply as a Manual (below).
 | Command | What it does |
 | --- | --- |
 | `Menu` | Every command as buttons — see [the menu](#the-menu). `m` and the 📋 Menu button work too |
-| `Add e [Name] [Amount] [Category]` | Add an expense. Categories: `s` Shopping, `f` Food, `g` Gift, `o` Other (default `f`) |
+| `Add e [Name] [Amount] [Category]` | Add an expense. Categories: `s` Shopping, `f` Food, `g` Gift, `h` Health, `t` Travel, `a` Activity, `o` Other (default `f`) |
 | `U e [Name] [Amount] [Category]` | Change an expense's amount (and category). **This month only**; several matches → numbered list, reply with a number |
 | `D e [Name]` | Delete an expense. Same matching as `U e` |
 | `undo` | Reverse the last delete, update or cancelled reminder |
