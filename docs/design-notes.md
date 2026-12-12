@@ -457,8 +457,8 @@ logged for the same reason.
 lxml was the original objection and no longer is: it ships manylinux wheels. Before
 touching either pin, re-run the check in `requirements.txt`'s comment —
 `--only-binary=:all:` against `manylinux_2_17_x86_64` fails if anything in the tree
-needs a compiler, which is the Railway build failing on your laptop instead of on
-Railway.
+needs a compiler, which is the Docker build failing on your laptop instead of on
+the server.
 
 ### All secrets come from environment variables
 
@@ -1036,7 +1036,7 @@ rewritten to remove. That is asserted directly
 
 ### 1. Notion is the single source of truth
 
-No local mirror, no local database, no cached copy treated as authoritative. Railway's
+No local mirror, no local database, no cached copy treated as authoritative. The container's
 filesystem is ephemeral — anything written locally dies with the container. Caches for
 performance are fine *if deleting them is harmless*, and the safest place for one is
 **memory**: `services/month.py` holds the resolved page for the life of the process and a fresh
@@ -1349,7 +1349,7 @@ Found in the code, not resolved here — do not "fix" these by guessing intent:
   TRUE — nothing can — which is what the Sources ledger is for.
   `_UNVERIFIED_MERGE_RULE` in the prompt is a hint that helps the model comply,
   never the guarantee; do not describe it as one. How often it holds an edit back
-  is now in the Railway log (`Implement <section>: held back N edit(s) from an
+  is now in the log (`Implement <section>: held back N edit(s) from an
   unverified source`), since the merge stopped asking for whole sections; whether
   those held-back edits are usually corrections worth having is still open.
 - **The force gate on `Implement` was considered and declined.** A prompt-level

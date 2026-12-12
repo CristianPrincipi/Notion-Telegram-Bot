@@ -3,7 +3,7 @@ Shared Google Calendar client for David.
 
 Uses a service account for authentication — no browser, no token refresh, no
 expiry. This is the only auth model that runs cleanly on a headless host like
-Railway. The service account's JSON key lives in the GOOGLE_CREDENTIALS_JSON
+David's container. The service account's JSON key lives in the GOOGLE_CREDENTIALS_JSON
 environment variable, and the target calendar is shared with the service
 account's client_email (with "Make changes to events" permission).
 

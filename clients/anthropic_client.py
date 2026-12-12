@@ -138,7 +138,7 @@ def estimated_cost(input_tokens: int, output_tokens: int,
 
 
 def _today() -> str:
-    # The PROJECT day, not the host's. This was `date.today()` — UTC on Railway —
+    # The PROJECT day, not the host's. This was `date.today()` — UTC in the container —
     # so the budget turned over at 01:00 or 02:00 Rome time, the one date in David
     # not read through now_local(). tests/test_data_integrity.py now refuses a
     # clock read with no timezone anywhere in production code.

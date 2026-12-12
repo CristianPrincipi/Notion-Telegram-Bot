@@ -244,7 +244,7 @@ def test_clients_never_import_the_layers_above_them():
 
 def test_every_layer_exists_and_is_a_package():
     """`import services.expenses` has to work from the repo root, which is what
-    pytest.ini's `pythonpath = .` and the Procfile's `python david.py` both
+    pytest.ini's `pythonpath = .` and the Dockerfile's `python david.py` both
     assume. A directory without __init__.py imports as a namespace package on
     3.11 and would work by accident here — asserted so it stays deliberate."""
     for package in (SERVICES, CLIENTS, BOT):

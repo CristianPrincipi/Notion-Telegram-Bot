@@ -36,7 +36,7 @@ second and David has exactly one user.
 IN-PROCESS ONLY
 ---------------
 These locks live in this module's memory, so they serialise within a single
-Python process. David runs as one Railway worker (`worker: python david.py`),
+Python process. David runs as one container (`python david.py`, see the Dockerfile),
 which is why that is enough today. Running a second instance — a scaled dyno, a
 blue/green deploy overlapping two containers — would leave each with its own
 lock table and no mutual exclusion at all. That needs a shared lock: Redis

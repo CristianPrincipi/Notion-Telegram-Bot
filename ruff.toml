@@ -1,6 +1,5 @@
-# Deliberately a ruff.toml and not a pyproject.toml: adding a pyproject.toml to
-# the repo root changes how Railway's Python builder detects the project, and
-# this repo deploys straight from a push. Keep the deploy path untouched.
+# A ruff.toml and not a pyproject.toml: David is run from its source, never
+# packaged, so there is no project to describe.
 #
 # The rule set is pinned explicitly rather than relying on ruff's default select,
 # which widens between releases — a floating default would turn CI red on an

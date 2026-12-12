@@ -184,7 +184,7 @@ def body_excerpt(response) -> str:
     JSONDecodeError instead of the actual status. That happened in four places in
     david.py.
 
-    Bounded because an unbounded body in the Railway log is both unreadable and a
+    Bounded because an unbounded body in the log is both unreadable and a
     way to leak far more page content than the failure warrants.
     """
     try:
