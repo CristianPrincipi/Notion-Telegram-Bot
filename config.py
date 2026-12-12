@@ -18,7 +18,7 @@ def env_or(name: str, default: str = "") -> str:
 
     The ONE definition of "unset", shared by validate() and every reader with a
     default. `os.environ.get(name, default)` falls back only when the key is
-    ABSENT, so a `.env` line `BUDGET_CEILING=` (or a Railway variable created
+    ABSENT, so a `.env` line `BUDGET_CEILING=` (or a host's variable created
     without a value) reached float("") and killed David at import, before
     validate() could say anything — while validate() itself had always treated
     the same blank as unset. tests/test_config_validate.py refuses a default
@@ -300,7 +300,7 @@ ANTHROPIC_MODEL = "claude-sonnet-5-5"
 #
 # Starting points from Anthropic's guidance for this model, not a measurement of
 # David's own traffic (none was run). Retune from the `Anthropic … in= out=`
-# lines in the Railway log. Like the output caps, a call site names one of
+# lines in David's log. Like the output caps, a call site names one of
 # these, never a literal (tests/test_claude_schemas.py).
 ANTHROPIC_EFFORT       = "medium"
 ANTHROPIC_ROUTE_EFFORT = "low"

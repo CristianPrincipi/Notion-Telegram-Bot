@@ -950,7 +950,7 @@ if __name__ == '__main__':
 
     # --- GLOBAL ERROR HANDLER ---
     # Any unhandled exception in a handler lands here and is reported to you,
-    # instead of dying silently in the Railway logs. Defined at module scope.
+    # instead of dying silently in the container's log. Defined at module scope.
     application.add_error_handler(on_error)
 
     logger.info("🤖 David online!")

@@ -116,7 +116,7 @@ async def download_pdf_attachment(context, doc):
     """Validate and download an attached PDF. Returns (pdf_bytes, error_message).
 
     WHY THIS EXISTS: tg_file.download_as_bytearray() has no built-in timeout and
-    can hang forever on Railway. requests.get() with a timeout fails fast if the
+    can hang forever. requests.get() with a timeout fails fast if the
     download stalls, and asyncio.wait_for caps the whole operation regardless.
     Both attachment paths in handle_document go through here, so neither can
     regress to an unbounded download.

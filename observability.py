@@ -2,12 +2,12 @@
 
 WHY THIS IS A MODULE. Diagnostics used to be print() — no level, no timestamp, no
 way to tell one command's trace from another's when two ran close together, and
-no way to turn the volume up on Railway without editing code. Three separate
+no way to turn the volume up in production without editing code. Three separate
 problems, one home.
 
 THE CORRELATION ID is the part that changes how debugging feels. Every log line
 emitted while handling an update carries that update's ID, so `grep '[12345]'` on
-the Railway log returns that command's entire trace — router decision, Notion
+the container's log returns that command's entire trace — router decision, Notion
 calls, Anthropic tokens, the error — and nothing else. Without it the lines of two
 overlapping commands interleave and neither can be read.
 
@@ -23,7 +23,7 @@ So a Notion write logged from a worker thread inside a detached Learn still
 carries the update ID of the message that started it.
 
 THE COUNTERS are in memory on purpose. They answer "what has David been doing
-since it last spoke", and Railway's filesystem is ephemeral anyway — a restart
+since it last spoke", and the container's filesystem is ephemeral anyway — a restart
 resetting them is honest, and the heartbeat says so rather than implying the
 numbers are all-time.
 """
@@ -50,7 +50,7 @@ _factory_installed = False
 #
 #   httpx    python-telegram-bot's transport. Logs every request with its full
 #            URL at INFO — so at the default level the token went into the
-#            Railway log on every poll.
+#            production log on every poll.
 #   urllib3  under requests. Logs every request's path at DEBUG, which is the
 #            token again when `Add q` or `Learn pdf` downloads the file.
 #

@@ -1,1 +1,0 @@
-worker: python david.py

@@ -143,7 +143,7 @@ Then: "N passed, ruff clean.">
 
 ## Before you merge          ← optional
 
-<Anything only a person can do: a Railway variable, the Notion template, a
+<Anything only a person can do: a variable in David's environment, the Notion template, a
 manual check.>
 
 ## Left out                  ← optional
@@ -183,4 +183,4 @@ gh pr checks <number> --watch
 - Report: the PR link, CI, the review (real or skipped, and what its comments
   say), and anything under **Before you merge**.
 
-**Do not merge.** Merging deploys to Railway; that decision belongs to the person.
+**Do not merge.** Merging deploys to the home server; that decision belongs to the person.

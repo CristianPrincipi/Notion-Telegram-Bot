@@ -38,7 +38,7 @@ def split_for_telegram(text: str, limit: int = LIMIT) -> list[str]:
     Line boundaries rather than characters because every caller sends rendered
     lists and reports: cutting mid-line splits a bullet or an ID across two
     messages, and a Notion ID you have to reassemble by hand to paste into
-    Railway is the one thing these reports exist to hand you.
+    the environment is the one thing these reports exist to hand you.
 
     A line longer than the limit on its own is NOT broken up — it goes out as
     its own oversized chunk and Telegram rejects it. That is the behaviour both

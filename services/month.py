@@ -93,7 +93,7 @@ EXPENSES_ID = os.environ.get("EXPENSES_ID")
 
 # The database month pages live in. Left unset it is discovered from the Expenses
 # schema — the database the `Account` relation points at — so there is one less
-# ID to keep correct in Railway. Set it only to override that discovery.
+# ID to keep correct in the environment. Set it only to override that discovery.
 MONTHS_DB_ID = os.environ.get("MONTHS_DB_ID")
 
 # The outage fallback described in the module docstring, not a live value and not
@@ -453,7 +453,7 @@ def current_month_id() -> str | None:
       • the FIRST call in a process, because the cache starts empty. That is one
         resolve per container — two API calls — and it is what makes a stale
         MONTH_ID harmless: David asks Notion which page August 2026 is rather
-        than believing a value pasted into Railway weeks ago.
+        than believing a value pasted into the environment weeks ago.
       • when the cached answer belongs to an EARLIER month than today, which
         happens when the scheduled rollover could not run — typically because
         David was redeployed or down over the 1st. That check is what keeps a
@@ -492,7 +492,7 @@ def format_rollover(result: Rollover) -> str:
 
     On the SUCCESS path the interpolated values are David's own: a month name, a
     year and a Notion UUID. The page ID is in backticks so it is one tap to copy
-    into Railway.
+    into the environment.
 
     The ERROR path is a different matter, and this docstring used to claim it was
     safe when it was not: result.error is a raw Notion string like

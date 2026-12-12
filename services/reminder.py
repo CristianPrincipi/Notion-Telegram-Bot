@@ -9,7 +9,7 @@ Examples: Remind Dentist 12.06 - 14.30
 Google Calendar is the single source of truth. Creating a reminder makes a
 calendar event (with native Google popup alerts). A daily polling job reads the
 calendar each morning and sends Telegram pings for today's and tomorrow's
-events — so reminders survive Railway restarts (nothing is held in memory).
+events — so reminders survive restarts (nothing is held in memory).
 """
 
 import asyncio

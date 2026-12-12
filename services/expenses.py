@@ -87,7 +87,7 @@ BUSY_EXPENSE_MESSAGE = ("⏳ Another expense write is still running. "
 def add_Expenses(name, amount, category):
 
     # --- GENERATE TODAY DATE ---
-    # Europe/Rome, not the host clock: Railway runs UTC, so a naive now() files
+    # Europe/Rome, not the host clock: the container runs UTC, so a naive now() files
     # anything logged after local midnight under YESTERDAY — and at a month
     # boundary, into the wrong month's budget entirely.
     today = now_local().strftime("%Y-%m-%d")
