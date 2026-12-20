@@ -32,6 +32,7 @@ FAKE_ENV = {
     "BRAIN_ID":        "test-brain-id",
     "FINANCE_ID":      "test-finance-id",
     "BUDGET_CEILING":  "300",
+    "BRIEFINGS_ENABLED": "on",
     # Set so config.validate() emits no optional-variable warning during the
     # suite — test_config_validate asserts on an empty warning list.
     "LOG_LEVEL":       "INFO",

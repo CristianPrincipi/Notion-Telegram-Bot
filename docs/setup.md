@@ -280,7 +280,8 @@ Send these in order. Each one checks a different piece of the setup.
 | `Cancel Test` | the event deleted | — |
 | `Learn article <any article URL>` | a summary page in Learn (costs a few cents) | the reply says why |
 
-Then wait for the scheduled messages: the morning briefing at 07:30 and, on
+Then wait for the scheduled messages: the morning briefing at 07:30 (unless
+you set `BRIEFINGS_ENABLED=off`) and, on
 Sunday at 20:30, the **heartbeat**, which always sends. A missing heartbeat
 means David is down. All times are Europe/Rome
 ([Customization](customization.md#timezone-and-schedule-times) to change it).

@@ -481,6 +481,25 @@ MORNING_BRIEFING_MINUTE = 30
 EVENING_BRIEFING_HOUR   = 20
 EVENING_BRIEFING_MINUTE = 0
 
+# The switch for those two briefings, and for nothing else: for someone who gets
+# the same summary from another assistant. On unless it says otherwise. Kept as
+# written; proactive/scheduler.py reads it through briefings_enabled().
+BRIEFINGS_ENABLED = env_or("BRIEFINGS_ENABLED", "on")
+_SWITCH_ON  = ("on", "true", "yes", "1")
+_SWITCH_OFF = ("off", "false", "no", "0")
+
+
+def briefings_enabled(raw: str) -> tuple:
+    """(enabled, complaint). A value that is neither on nor off keeps the briefings
+    on, loudly: a typo must not silence two daily messages, nor stop startup."""
+    value = raw.strip().lower()
+    if value in _SWITCH_OFF:
+        return False, None
+    if value in _SWITCH_ON:
+        return True, None
+    return True, f"BRIEFINGS_ENABLED={raw!r} is neither on nor off — keeping the briefings on."
+
+
 # Budget Pacing — a "trending over" alert (Step 4). Fires only when, past the
 # noisy early-month days, you're projected to blow the ceiling by a meaningful
 # margin. The Morning Briefing already shows the daily pace tag; this is the
@@ -637,6 +656,8 @@ OPTIONAL_ENV = {
     "BRAIN_ID":                "Notion Brain area database ID. Needed by `Implement ... - Brain`.",
     "FINANCE_ID":              "Notion Finance area database ID. Needed by `Implement ... - Finance`.",
     "BUDGET_CEILING":          "Monthly budget ceiling in euros. Defaults to 300.",
+    "BRIEFINGS_ENABLED":       ("Whether the 07:30 and 20:00 briefings are sent: on or off. "
+                                "Defaults to on. No other scheduled message changes."),
     "MONTHS_DB_ID":            ("Notion database the month pages live in. Discovered from the "
                                 f"Expenses '{EXPENSE_MONTH_RELATION}' relation when unset."),
     "ANTHROPIC_MAX_TOKENS":       ("Output-token ceiling for one Claude answer, thinking "

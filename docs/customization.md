@@ -36,7 +36,8 @@ variables are listed in [Configuration](configuration.md).
   - `news_sources.yaml` — `schedule`: the daily newspaper's time (see
     [the daily newspaper](newspaper.md)).
 - **Change:** a different timezone means changing **both** timezone constants
-  together; a different time is one constant.
+  together; a different time is one constant. To stop the two briefings, no code:
+  set `BRIEFINGS_ENABLED=off` ([Configuration](configuration.md#optional)).
 - **Tests:** `tests/test_agenda.py`, `tests/test_reminder_dates.py`,
   `tests/test_data_integrity.py` and `tests/test_router.py` pin Europe/Rome —
   including its summer-time dates — so a timezone change needs their fixtures
