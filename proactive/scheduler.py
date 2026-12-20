@@ -18,6 +18,7 @@ from telegram.ext import ContextTypes
 
 from config import (
     PROACTIVE_TIMEZONE,
+    BRIEFINGS_ENABLED, briefings_enabled,
     MORNING_BRIEFING_HOUR, MORNING_BRIEFING_MINUTE,
     EVENING_BRIEFING_HOUR, EVENING_BRIEFING_MINUTE,
     BUDGET_PACING_HOUR, BUDGET_PACING_MINUTE,
@@ -173,19 +174,25 @@ def register_all(application, chat_id):
                        "(install python-telegram-bot[job-queue]).")
         return
 
-    jq.run_daily(
-        _morning_briefing_job,
-        time=time(hour=MORNING_BRIEFING_HOUR, minute=MORNING_BRIEFING_MINUTE, tzinfo=_TZ),
-        chat_id=chat_id,
-        name="morning_briefing",
-    )
+    # BRIEFINGS_ENABLED switches off these two and nothing else: the budget warning
+    # and the newspaper below are not briefings.
+    briefings, complaint = briefings_enabled(BRIEFINGS_ENABLED)
+    if complaint:
+        logger.warning("%s", complaint)
+    if briefings:
+        jq.run_daily(
+            _morning_briefing_job,
+            time=time(hour=MORNING_BRIEFING_HOUR, minute=MORNING_BRIEFING_MINUTE, tzinfo=_TZ),
+            chat_id=chat_id,
+            name="morning_briefing",
+        )
 
-    jq.run_daily(
-        _evening_briefing_job,
-        time=time(hour=EVENING_BRIEFING_HOUR, minute=EVENING_BRIEFING_MINUTE, tzinfo=_TZ),
-        chat_id=chat_id,
-        name="evening_briefing",
-    )
+        jq.run_daily(
+            _evening_briefing_job,
+            time=time(hour=EVENING_BRIEFING_HOUR, minute=EVENING_BRIEFING_MINUTE, tzinfo=_TZ),
+            chat_id=chat_id,
+            name="evening_briefing",
+        )
 
     jq.run_daily(
         _budget_pacing_job,
@@ -244,6 +251,8 @@ def register_all(application, chat_id):
         name="newspaper",
     )
 
-    logger.info("Proactive jobs registered: morning_briefing, evening_briefing, "
-                "budget_pacing, month_rollover, heartbeat, learn_nudge, takeaway, "
-                "newspaper (%02d:%02d).", hour, minute)
+    logger.info("Proactive jobs registered: %sbudget_pacing, month_rollover, heartbeat, "
+                "learn_nudge, takeaway, newspaper (%02d:%02d).",
+                "morning_briefing, evening_briefing, " if briefings else "", hour, minute)
+    if not briefings:
+        logger.info("Briefings are off (BRIEFINGS_ENABLED).")

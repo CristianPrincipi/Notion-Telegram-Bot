@@ -401,6 +401,9 @@ All times Europe/Rome. They go to `CHAT_ID`.
 | 20:30 Sunday | `heartbeat` | Calendar and Notion checks plus activity counts. **Always sends** |
 | 10:00 Saturday | `learn_nudge` | Learn pages saved over a week ago and never implemented. Silent when there are none |
 
+The two briefings can be switched off with `BRIEFINGS_ENABLED=off`
+([Configuration](configuration.md#optional)); the other messages do not change.
+
 **A message is silent only when there is genuinely nothing to say.** If a job
 cannot read your calendar or Notion, it tells you so, rather than going quiet in
 a way that looks like a free day.

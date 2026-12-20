@@ -207,6 +207,7 @@ DEFAULTED = {
     "ANTHROPIC_MAX_TOKENS":       "config.ANTHROPIC_MAX_TOKENS",
     "ANTHROPIC_DAILY_BUDGET_USD": "config.ANTHROPIC_DAILY_BUDGET_USD",
     "ANTHROPIC_SPEND_FILE":       "clients.anthropic_client.SPEND_FILE",
+    "BRIEFINGS_ENABLED":          "config.BRIEFINGS_ENABLED",
     "GOOGLE_CALENDAR_ID":         "clients.calendar_client.CALENDAR_ID",
 }
 

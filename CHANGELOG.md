@@ -8,6 +8,9 @@ Notable changes to David. The format follows
 
 ### Added
 
+- **The briefings can be switched off.** Set `BRIEFINGS_ENABLED=off` and the
+  07:30 and 20:00 messages stop; the budget warning, the newspaper and the
+  weekend messages still arrive. They stay on unless you do.
 - **Three new expense categories:** `h` Health, `t` Travel and `a` Activity
   (`Add e Farmacia 15 h`). The menu offers them as buttons too. Add the three
   options to your Notion `Category` column; the template already has them.

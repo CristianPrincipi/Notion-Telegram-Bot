@@ -43,6 +43,7 @@ line were not there.
 | `DIET_ID` | — | The Diet area database ID, for `Implement … - Diet` and `Get … - Diet`. |
 | `{AREA}_ID` | — | Any other area: the area's name in capitals plus `_ID` (`Sleep` → `SLEEP_ID`). See [Adding an area](customization.md#adding-an-area). |
 | `BUDGET_CEILING` | `300` | Your monthly budget in euros. Drives `B`, the morning pace line and the overspend warning. |
+| `BRIEFINGS_ENABLED` | `on` | `off` stops the 07:30 and 20:00 briefings, and only those: the budget warning, the newspaper, the weekend messages and the rest of the [scheduled messages](features.md#scheduled-messages) still arrive. Any other value than on/off (or true/false, yes/no, 1/0) logs a warning and keeps them on. |
 | `MONTHS_DB_ID` | discovered | The database the month pages live in. Unset, David finds it by following the Expenses `Account` relation, which is what you want. |
 | `MONTH_ID` | — | **Outage fallback only.** If Notion cannot be reached the first time David looks up this month's page, it uses this page ID rather than nothing. David finds the real page itself; you never need to update this. |
 | `ANTHROPIC_MAX_TOKENS` | `16000` | The longest answer one Claude call may return, counting the thinking Claude does before it answers. Raise it if a long source comes back as a truncated page — that error message names this variable. |

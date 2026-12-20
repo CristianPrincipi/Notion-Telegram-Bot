@@ -14,6 +14,7 @@ from telegram.ext import ApplicationBuilder
 
 import david
 from conftest import FakeContext, run
+from proactive import scheduler as sched
 
 MORNING   = "morning_briefing"
 EVENING   = "evening_briefing"
@@ -119,6 +120,35 @@ def test_no_two_jobs_share_a_slot(scheduled):
     slots = [trigger_fields(job) for job in scheduled.job_queue.jobs()]
 
     assert len(slots) == len(set(slots)), f"two jobs fire at the same time: {slots}"
+
+
+# ─── THE BRIEFINGS SWITCH ──────────────────────────────────────────────────────
+
+def jobs_with(monkeypatch, value):
+    monkeypatch.setattr(sched, "BRIEFINGS_ENABLED", value)
+    application = ApplicationBuilder().token("123456:test-token").build()
+    assert david.register_jobs(application, CHAT_ID) is True
+    return set(jobs_by_name(application))
+
+
+@pytest.mark.parametrize("value", ["off", "OFF", "false", "no", "0"])
+def test_switching_the_briefings_off_removes_those_two_and_nothing_else(monkeypatch, value):
+    """The budget warning, the newspaper and the weekend messages stay."""
+    assert jobs_with(monkeypatch, value) == {
+        PACING, WEEKLY, ROLLOVER, HEARTBEAT, NUDGE, TAKEAWAY, NEWSPAPER}
+
+
+@pytest.mark.parametrize("value", ["on", "true", "Yes", "1"])
+def test_the_briefings_stay_when_the_switch_is_on(monkeypatch, value):
+    assert {MORNING, EVENING} <= jobs_with(monkeypatch, value)
+
+
+def test_a_mistyped_switch_keeps_the_briefings_and_says_so(monkeypatch, caplog):
+    """Silence is what "off" looks like, so a typo must not produce it."""
+    with caplog.at_level("WARNING"):
+        assert {MORNING, EVENING} <= jobs_with(monkeypatch, "offf")
+
+    assert "BRIEFINGS_ENABLED='offf'" in caplog.text
 
 
 # ─── DEGRADED STARTUP ──────────────────────────────────────────────────────────
