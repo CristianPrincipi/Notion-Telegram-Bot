@@ -354,7 +354,7 @@ serialises it with a `threading.RLock` instead — same rule, right primitive.
 ## Development
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -c constraints.txt
 ruff check .
 pytest
 ```

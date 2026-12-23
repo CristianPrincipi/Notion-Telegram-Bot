@@ -1,5 +1,5 @@
 # Minimum-version floors rather than tight pins, so an older build-image Python
-# doesn't reject the very latest releases.
+# doesn't reject the very latest releases. The exact versions are in constraints.txt.
 
 python-telegram-bot[job-queue]>=21.0
 # The official SDK, not hand-rolled requests calls: it owns the retry/backoff on

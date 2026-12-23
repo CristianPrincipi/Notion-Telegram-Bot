@@ -250,7 +250,7 @@ git clone https://github.com/<you>/Notion-Telegram-Bot.git
 cd Notion-Telegram-Bot
 python3.12 -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt "python-dotenv[cli]"
+pip install -r requirements.txt -c constraints.txt "python-dotenv[cli]"
 cp .env.example .env              # then fill it in
 dotenv run -- python david.py
 ```
