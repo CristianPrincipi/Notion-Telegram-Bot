@@ -183,9 +183,11 @@ before changing what a rule protects. The overview and the full module map are i
 ## Testing
 
 ```bash
-pip install -r requirements-dev.txt && ruff check . && pytest
+pip install -r requirements-dev.txt -c constraints.txt && ruff check . && pytest
 ```
 
+- **Every install passes `-c constraints.txt`** (Dockerfile, CI, docs): the exact version of the whole tree. A new
+  or bumped dependency updates it in the same PR; its header has the command.
 - Offline: `tests/conftest.py` fakes the environment at import; `responses` intercepts HTTP.
 - **Every bug fix ships with a test that fails before it and passes after**, against the
   shipping code path. Verify every guard by removing it and watching a named test go red.
