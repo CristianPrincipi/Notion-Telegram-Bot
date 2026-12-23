@@ -6,6 +6,11 @@ Notable changes to David. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- **Every dependency has an exact version.** `constraints.txt` fixes the whole tree, so a
+  rebuild installs the releases that were tested and never a newer one by itself.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

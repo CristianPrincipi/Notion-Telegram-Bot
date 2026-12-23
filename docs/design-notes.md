@@ -873,6 +873,21 @@ documentation pull request was reviewed three times. The rule already covered th
 1.1.0 release's skip — no comment, nothing reported — and the tests were that
 release's only gate.
 
+### A rebuild installs the versions that were tested, and no others
+
+`requirements.txt` gives floors, so every rebuild without a cached layer asked PyPI for the
+newest release of the whole tree. The build runs the tests, but tests do not notice a
+compromised release, and it would run beside every secret David has: Notion, Telegram,
+Anthropic, Google (security audit, 2026-12-23). The floors had already let an untested
+major version in once — the note on `anthropic` in `requirements.txt`.
+
+`constraints.txt` fixes every package, direct or not, and `-c` applies it in the
+Dockerfile, in CI and in the docs' commands. The floors stay: they say what David needs,
+the constraints say what was tested. The cost is that security fixes no longer arrive by
+themselves: updating the file is a PR of its own, and its header has the command. A package
+missing from the file would be installed unpinned and in silence, so the list is always the
+whole `pip freeze`, never edited by hand.
+
 ### `v` answers from the running process, never from the repository
 
 `Agenda` and `Cancel` merged, passed CI, and were missing from the running bot for
