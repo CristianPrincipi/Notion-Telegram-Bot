@@ -886,7 +886,9 @@ Dockerfile, in CI and in the docs' commands. The floors stay: they say what Davi
 the constraints say what was tested. The cost is that security fixes no longer arrive by
 themselves: updating the file is a PR of its own, and its header has the command. A package
 missing from the file would be installed unpinned and in silence, so the list is always the
-whole `pip freeze`, never edited by hand.
+whole `pip freeze`, never edited by hand. `.github/workflows/audit.yml` makes up for the fixes
+that no longer arrive: on the 1st of each month `pip-audit` reads the list and the run fails if
+a pinned version has a known vulnerability. It only warns; it never updates anything.
 
 ### `v` answers from the running process, never from the repository
 

@@ -1,0 +1,35 @@
+name: Dependency audit
+
+# constraints.txt fixes every version, so security fixes no longer arrive by themselves. Once a
+# month this looks each pinned version up in the public advisories and goes red if one has a known
+# vulnerability; GitHub then emails the owner. It changes nothing: the update is a PR of its own,
+# with the command at the top of constraints.txt.
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - constraints.txt
+      - .github/workflows/audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Audit the pinned versions
+        # --no-deps --disable-pip: read the list as it is, install nothing from it.
+        run: |
+          pip install pip-audit
+          pip-audit -r constraints.txt --no-deps --disable-pip
