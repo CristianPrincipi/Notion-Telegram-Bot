@@ -10,6 +10,8 @@ Notable changes to David. The format follows
 
 - **Every dependency has an exact version.** `constraints.txt` fixes the whole tree, so a
   rebuild installs the releases that were tested and never a newer one by itself.
+- **A monthly check of those versions.** A GitHub Actions run looks them up in the public
+  advisories and fails if one has a known vulnerability. It updates nothing by itself.
 
 ## [1.3.0] - 2026-12-20
 
